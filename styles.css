@@ -1,0 +1,90 @@
+.cyberlab-workspace .cyberlab-mono {
+    font-family: SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.cyberlab-workspace .cyberlab-output {
+    min-height: 2.4rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    overflow: auto;
+    max-height: 24rem;
+    white-space: pre-wrap;
+    word-break: break-all;
+    background: #f1f3f5;
+    border: 1px solid #ced4da;
+    border-radius: 0.25rem;
+}
+
+.cyberlab-workspace .cyberlab-status {
+    min-height: 1.5rem;
+    font-weight: 600;
+}
+
+.cyberlab-workspace .cyberlab-status.cyberlab-ok {
+    color: #0f6848;
+}
+
+.cyberlab-workspace .cyberlab-status.cyberlab-bad {
+    color: #a52834;
+}
+
+.cyberlab-workspace .cyberlab-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 9rem;
+    padding: 0.5rem;
+    border: 1px solid #ced4da;
+    border-radius: 0.25rem;
+}
+
+.cyberlab-workspace .cyberlab-chart-col {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    align-items: flex-end;
+    justify-content: center;
+    height: 100%;
+    padding-bottom: 1rem;
+}
+
+.cyberlab-workspace .cyberlab-bar {
+    display: block;
+    flex: 1 1 0;
+    min-width: 2px;
+}
+
+.cyberlab-workspace .cyberlab-bar-text {
+    background: #0f6fc5;
+}
+
+.cyberlab-workspace .cyberlab-bar-english {
+    background: #adb5bd;
+}
+
+.cyberlab-workspace .cyberlab-chart-label {
+    position: absolute;
+    bottom: 0;
+    font-size: 0.65rem;
+}
+
+.cyberlab-workspace .cyberlab-legend {
+    display: inline-block;
+    width: 0.8rem;
+    height: 0.8rem;
+    vertical-align: middle;
+}
+
+.cyberlab-workspace .cyberlab-legend-text {
+    background: #0f6fc5;
+}
+
+.cyberlab-workspace .cyberlab-legend-english {
+    background: #adb5bd;
+}
+
+@media (max-width: 575px) {
+    .cyberlab-workspace .cyberlab-chart-label {
+        display: none;
+    }
+}

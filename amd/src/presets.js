@@ -1,0 +1,86 @@
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Ready exercises of phase 1. Their texts live in the language files as preset_<id>_title, _task and _hint1...
+ *
+ * @module     filter_cyberlab/presets
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+import {caesar} from './lib/classic';
+
+const FREQ_PLAIN = 'it was the best of times it was the worst of times it was the age of wisdom it was the age of foolishness ' +
+    'it was the epoch of belief it was the epoch of incredulity';
+
+/**
+ * Preset exercises. params feed the tool of the module; hintCount is the number of hint strings.
+ */
+export const PRESETS = {
+    'caesar-brute': {module: 'crypto_classic', mode: 'analyse', hintCount: 3, params: {
+        tool: 'caesar', direction: 'decrypt', shift: 1, text: caesar('The treasure is hidden behind the old library', 9)}},
+    'vigenere': {module: 'crypto_classic', mode: 'calculate', hintCount: 2, params: {
+        tool: 'vigenere', direction: 'encrypt', key: 'LEMON', text: 'Attack at dawn'}},
+    'frequency': {module: 'crypto_classic', mode: 'analyse', hintCount: 3, params: {
+        tool: 'frequency', text: caesar(FREQ_PLAIN, 4)}},
+    'avalanche': {module: 'crypto_modern', mode: 'analyse', hintCount: 2, params: {
+        tool: 'avalanche', a: 'Pay Alice 10 euros', b: 'Pay Alice 11 euros'}},
+    'hmac': {module: 'crypto_modern', mode: 'analyse', hintCount: 2, params: {
+        tool: 'hmac', key: 'school-secret', message: 'Transfer 100 euros to account 12345',
+        received: 'Transfer 900 euros to account 12345'}},
+    'dh': {module: 'crypto_modern', mode: 'calculate', hintCount: 3, params: {tool: 'dh', p: 23, g: 5, a: 6, b: 15}},
+    'rsa': {module: 'crypto_modern', mode: 'calculate', hintCount: 3, params: {tool: 'rsa', p: 11, q: 13, e: 7, m: 9}},
+    'signature': {module: 'crypto_modern', mode: 'analyse', hintCount: 2, params: {
+        tool: 'signature', p: 61, q: 53, e: 17, message: 'Grade: 5', received: 'Grade: 5'}},
+    'password-entropy': {module: 'password_lab', mode: 'analyse', hintCount: 3, params: {tool: 'entropy', password: 'Summer2024'}},
+    'sqli-login': {module: 'appsec_sqli', mode: 'attack_and_fix', hintCount: 3, params: {
+        tool: 'login', username: 'alice', password: 'wrong'}},
+    'sqli-union': {module: 'appsec_sqli', mode: 'attack_and_fix', hintCount: 3, params: {tool: 'union', term: 'note'}},
+    'xss-reflected': {module: 'appsec_xss', mode: 'attack_and_fix', hintCount: 3, params: {tool: 'reflected', q: 'notebook'}},
+    'xss-stored': {module: 'appsec_xss', mode: 'attack_and_fix', hintCount: 3, params: {tool: 'stored', comment: 'Thanks!'}},
+    'idor': {module: 'appsec_idor', mode: 'attack_and_fix', hintCount: 3, params: {user: 'alice', id: 101}},
+    'jwt': {module: 'appsec_jwt', mode: 'attack_and_fix', hintCount: 3, params: {signing: 'empty'}},
+    'cookies': {module: 'appsec_cookies', mode: 'attack_and_fix', hintCount: 2, params: {}},
+    'ssh-bruteforce': {module: 'forensics_logs', mode: 'analyse', hintCount: 3, params: {tool: 'logs', log: 'ssh', filter: ''}},
+    'port-scan': {module: 'forensics_logs', mode: 'analyse', hintCount: 3, params: {tool: 'logs', log: 'firewall', filter: ''}},
+    'access-log': {module: 'forensics_logs', mode: 'analyse', hintCount: 3, params: {tool: 'logs', log: 'access', filter: ''}},
+    'dns-traffic': {module: 'forensics_logs', mode: 'analyse', hintCount: 3, params: {tool: 'logs', log: 'dns', filter: ''}},
+    'security-headers': {module: 'forensics_headers', mode: 'attack_and_fix', hintCount: 3, params: {}},
+    'decode-payload': {module: 'forensics_logs', mode: 'analyse', hintCount: 3, params: {
+        tool: 'decode', input: 'JTJFJTJFJTJGJTJFJTJFJTJGZXRjJTJGcGFzc3dk'}},
+    'phishing-email': {module: 'phishing_lab', mode: 'analyse', hintCount: 3, params: {tool: 'email'}},
+    'spf-dkim-dmarc': {module: 'phishing_lab', mode: 'analyse', hintCount: 3, params: {tool: 'auth'}},
+    'fake-wifi-cert': {module: 'phishing_lab', mode: 'analyse', hintCount: 3, params: {tool: 'cert'}},
+    'totp': {module: 'phishing_lab', mode: 'calculate', hintCount: 3, params: {tool: 'totp'}},
+    'salt-rainbow': {module: 'password_lab', mode: 'analyse', hintCount: 3, params: {tool: 'rainbow', password: 'dragon'}},
+};
+
+/**
+ * Expand a scenario that names a preset: the preset supplies module, mode and params, the scenario may override them.
+ *
+ * @param {Object} config valid cyberlab-v1 scenario
+ * @returns {{config: Object, preset: (Object|null)}}
+ */
+export const expand = (config) => {
+    const preset = config.preset ? PRESETS[config.preset] : null;
+    if (!preset) {
+        return {config, preset: null};
+    }
+    return {
+        config: {...preset, ...config, params: {...preset.params, ...(config.params || {})}},
+        preset,
+    };
+};

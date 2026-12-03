@@ -1,0 +1,70 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template filter_cyberlab/tool
+
+    The generic tool panel of a CyberLab module: input fields, computed outputs and a status line.
+
+    Context variables required for this template:
+    * uid - unique prefix for element ids
+    * fields - list of fields: id, region, label, value, istextarea, isselect, ischeckbox, isnumber, readonly,
+      options (value, label, selected), checked
+    * outputs - list of outputs: id, region, label
+    * haschart - whether a frequency chart is shown
+    * chartcipher - legend text for the text series
+    * chartenglish - legend text for the English series
+
+    Example context (json):
+    {
+        "uid": "cyberlab-tool-1",
+        "fields": [
+            {"id": "cyberlab-tool-1-text", "region": "text", "label": "Text", "value": "Khoor", "istextarea": true},
+            {"id": "cyberlab-tool-1-shift", "region": "shift", "label": "Shift", "value": "3", "isnumber": true},
+            {"id": "cyberlab-tool-1-dir", "region": "direction", "label": "Direction", "isselect": true,
+                "options": [{"value": "encrypt", "label": "Encrypt", "selected": true},
+                            {"value": "decrypt", "label": "Decrypt", "selected": false}]}
+        ],
+        "outputs": [{"id": "cyberlab-tool-1-result", "region": "result", "label": "Result"}],
+        "haschart": true,
+        "chartcipher": "Your text",
+        "chartenglish": "English"
+    }
+}}
+<form class="cyberlab-tool-panel" onsubmit="return false;">
+    {{#fields}}
+    <div class="form-group">
+        {{^ischeckbox}}<label for="{{id}}">{{label}}</label>{{/ischeckbox}}
+        {{#istextarea}}<textarea id="{{id}}" data-region="{{region}}" class="form-control cyberlab-mono" rows="3" {{#readonly}}readonly{{/readonly}}>{{value}}</textarea>{{/istextarea}}
+        {{#isselect}}<select id="{{id}}" data-region="{{region}}" class="custom-select">{{#options}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>{{/options}}</select>{{/isselect}}
+        {{#ischeckbox}}<div class="form-check"><input id="{{id}}" data-region="{{region}}" type="checkbox" class="form-check-input" {{#checked}}checked{{/checked}}><label class="form-check-label" for="{{id}}">{{label}}</label></div>{{/ischeckbox}}
+        {{#isnumber}}<input id="{{id}}" data-region="{{region}}" type="text" inputmode="numeric" class="form-control cyberlab-mono" value="{{value}}">{{/isnumber}}
+        {{#istext}}<input id="{{id}}" data-region="{{region}}" type="text" class="form-control cyberlab-mono" value="{{value}}" autocomplete="off" spellcheck="false">{{/istext}}
+    </div>
+    {{/fields}}
+    {{#outputs}}
+    <div class="form-group">
+        <div class="font-weight-bold" id="{{id}}-label">{{label}}</div>
+        <pre class="cyberlab-output" id="{{id}}" data-region="{{region}}" aria-labelledby="{{id}}-label"></pre>
+    </div>
+    {{/outputs}}
+    {{#haschart}}
+    <div class="cyberlab-chart" data-region="chart" role="img" aria-label="{{chartcipher}} / {{chartenglish}}"></div>
+    <p class="small text-muted"><span class="cyberlab-legend cyberlab-legend-text"></span> {{chartcipher}}
+        <span class="cyberlab-legend cyberlab-legend-english"></span> {{chartenglish}}</p>
+    {{/haschart}}
+    <p class="cyberlab-status" data-region="status" role="status" aria-live="polite"></p>
+</form>

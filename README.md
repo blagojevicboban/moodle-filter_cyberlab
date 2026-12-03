@@ -1,0 +1,48 @@
+# CyberLab filter for Moodle (filter_cyberlab)
+
+CyberLab turns an embedded exercise into a live cybersecurity laboratory in the browser: classic and modern cryptography,
+application security (attack and fix), log and phishing analysis, and CTF tasks. Everything runs in the browser over simulated
+objects: no vulnerable server is needed and nothing the student does can reach the real server.
+
+**Status: 0.3.0 alpha (phase 2).** Eleven modules and 27 ready exercises, all in the browser and tested in Node and in a real
+browser:
+
+- **crypto_classic:** Caesar (with all 25 shifts listed), Vigenere, frequency analysis with a letter chart.
+- **crypto_modern:** SHA-256 avalanche, HMAC integrity, Diffie-Hellman, small-number RSA, digital signature.
+- **password_lab:** entropy and search time, salt and a rainbow table.
+- **appsec_sqli, appsec_xss, appsec_jwt, appsec_idor, appsec_cookies:** attack and fix. The student first exploits a simulated
+  vulnerability (SQL injection, reflected and stored XSS, a weak JWT, IDOR, insecure cookies) and then edits the code or the
+  policy until the attack is blocked.
+- **forensics_logs, forensics_headers:** simulated auth.log, firewall, access.log and DNS logs with a search field, security headers
+  and a Base64, hex and URL payload decoder.
+- **phishing_lab:** a phishing e-mail, SPF, DKIM and DMARC headers, the certificate of a fake Wi-Fi and TOTP codes.
+
+A scenario can name a preset (`"preset": "rsa"`); its title, task and hints come from the language files (en, sr_lt, sr_cr).
+Per-student flags and the quiz question come with qtype_cyberlab.
+
+## Scenario format
+
+```json
+{
+  "schema": "cyberlab-v1",
+  "module": "crypto_modern",
+  "preset": "rsa",
+  "params": {"p": 11, "q": 13, "e": 7, "m": 9},
+  "mode": "calculate",
+  "seed": "dynamic",
+  "hints": ["..."],
+  "grading": {"type": "composite", "steps": [
+    {"id": "exploit", "type": "flag", "weight": 50},
+    {"id": "patch", "type": "code_fix_pattern", "weight": 50}]}
+}
+```
+
+A scenario never contains the expected flag or answer: those are derived on the server by `qtype_cyberlab`.
+
+## Requirements
+
+Moodle 4.5 to 5.3, PHP 8.2 or later. Tests: `node --import ./tests/register.mjs --test tests/unit/*.test.mjs`.
+
+## License
+
+GNU GPL v3 or later.

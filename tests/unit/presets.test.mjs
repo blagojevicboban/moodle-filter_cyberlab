@@ -1,0 +1,306 @@
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Tests of the presets: every preset computes, shows what its task says, and has all its texts in the language files.
+ *
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {PRESETS, expand} from '../../amd/src/presets.js';
+import {validate} from '../../amd/src/schema.js';
+import {describe as classic} from '../../amd/src/modules/crypto_classic.js';
+import {describe as modern} from '../../amd/src/modules/crypto_modern.js';
+import {describe as password} from '../../amd/src/modules/password_lab.js';
+import {describe as sqli} from '../../amd/src/modules/appsec_sqli.js';
+import {describe as xss} from '../../amd/src/modules/appsec_xss.js';
+import {describe as jwt} from '../../amd/src/modules/appsec_jwt.js';
+import {describe as idor} from '../../amd/src/modules/appsec_idor.js';
+import {describe as cookies} from '../../amd/src/modules/appsec_cookies.js';
+import {describe as logs} from '../../amd/src/modules/forensics_logs.js';
+import {describe as headers} from '../../amd/src/modules/forensics_headers.js';
+import {describe as phishing} from '../../amd/src/modules/phishing_lab.js';
+
+const DESCRIBE = {
+    crypto_classic: classic, crypto_modern: modern, password_lab: password, appsec_sqli: sqli, appsec_xss: xss, appsec_jwt: jwt,
+    appsec_idor: idor, appsec_cookies: cookies, forensics_logs: logs, forensics_headers: headers,
+    phishing_lab: phishing,
+};
+
+const readLang = (code) => {
+    const text = readFileSync(new URL(`../../lang/${code}/filter_cyberlab.php`, import.meta.url), 'utf8');
+    return new Map(Array.from(text.matchAll(/^\$string\['([^']+)'\] = '(.*)';$/gm), (m) => [m[1], m[2]]));
+};
+const LANG = {en: readLang('en'), sr_lt: readLang('sr_lt'), sr_cr: readLang('sr_cr')};
+
+/** Default values of the fields of a descriptor, as the browser would read them. */
+const defaults = (d) => Object.fromEntries(d.fields.map((f) => [f.name, f.value === undefined ? '' : (f.type === 'checkbox' ? f.value : String(f.value))]));
+
+const tool = (id, override = {}) => {
+    const {config} = expand({schema: 'cyberlab-v1', module: PRESETS[id].module, preset: id});
+    const d = DESCRIBE[config.module](config.params);
+    return {d, values: {...defaults(d), ...override}};
+};
+const run = async(id, override) => {
+    const {d, values} = tool(id, override);
+    return d.compute(values, (key) => key);
+};
+
+test('there are twenty-seven presets and each one validates', () => {
+    assert.equal(Object.keys(PRESETS).length, 27);
+    for (const [id, p] of Object.entries(PRESETS)) {
+        assert.deepEqual(validate({schema: 'cyberlab-v1', module: p.module, preset: id}), {ok: true, errors: []}, id);
+    }
+});
+
+test('every text the presets and tools use exists in all three language files', () => {
+    const needed = new Set();
+    for (const [id, p] of Object.entries(PRESETS)) {
+        const key = id.replace(/-/g, '_');
+        needed.add(`preset_${key}_title`);
+        needed.add(`preset_${key}_task`);
+        for (let i = 1; i <= p.hintCount; i++) {
+            needed.add(`preset_${key}_hint${i}`);
+        }
+        const {d} = tool(id);
+        d.fields.forEach((f) => {
+            needed.add(f.label);
+            if (f.valueKey) {
+                needed.add(f.valueKey);
+            }
+            (f.options || []).forEach((o) => needed.add(o.label));
+        });
+        d.outputs.forEach((o) => needed.add(o.label));
+        (d.keys || []).forEach((k) => needed.add(k));
+        if (d.chart) {
+            needed.add('chart_text');
+            needed.add('chart_english');
+        }
+    }
+    for (const code of Object.keys(LANG)) {
+        const missing = Array.from(needed).filter((k) => !LANG[code].has(k));
+        assert.deepEqual(missing, [], code);
+    }
+});
+
+test('the language files have the same keys', () => {
+    const en = Array.from(LANG.en.keys()).sort();
+    assert.deepEqual(Array.from(LANG.sr_lt.keys()).sort(), en);
+    assert.deepEqual(Array.from(LANG.sr_cr.keys()).sort(), en);
+});
+
+test('Caesar brute force shows the plain text at shift 9', async() => {
+    const r = await run('caesar-brute');
+    assert.ok(r.outputs.brute.split('\n')[8].startsWith('9: The treasure is hidden'));
+});
+
+test('Vigenere encrypts the textbook example', async() => {
+    assert.equal((await run('vigenere', {text: 'ATTACKATDAWN'})).outputs.result, 'LXFOPVEFRNHR');
+});
+
+test('frequency analysis finds shift 4', async() => {
+    const r = await run('frequency');
+    assert.deepEqual(r.status, {key: 'freq_shift', a: {top: 'I', shift: 4}, ok: true});
+    assert.ok(r.outputs.guess.startsWith('it was the best of times'));
+});
+
+test('avalanche flips a large share of bits', async() => {
+    const r = await run('avalanche');
+    assert.equal(r.status.key, 'avalanche_result');
+    assert.ok(r.status.a.bits > 90 && r.status.a.bits < 166);
+});
+
+test('HMAC detects the changed message and accepts the original', async() => {
+    assert.equal((await run('hmac')).status.key, 'hmac_bad');
+    assert.equal((await run('hmac', {received: 'Transfer 100 euros to account 12345'})).status.key, 'hmac_ok');
+});
+
+test('Diffie-Hellman gives the secret 2', async() => {
+    const r = await run('dh');
+    assert.deepEqual([r.outputs.pubA, r.outputs.pubB, r.outputs.sharedA, r.outputs.sharedB], ['8', '19', '2', '2']);
+    assert.equal(r.status.key, 'dh_same');
+    assert.equal((await run('dh', {p: '24'})).status.key, 'err_not_prime');
+    assert.equal((await run('dh', {p: 'abc'})).status.key, 'err_numbers');
+});
+
+test('RSA with 11, 13, 7 and message 9', async() => {
+    const r = await run('rsa');
+    assert.deepEqual([r.outputs.n, r.outputs.phi, r.outputs.d, r.outputs.c, r.outputs.dec], ['143', '120', '103', '48', '9']);
+    assert.equal((await run('rsa', {m: '200'})).status.key, 'rsa_err_m_range');
+    assert.equal((await run('rsa', {e: '6'})).status.key, 'rsa_err_bad_exponent');
+    assert.equal((await run('rsa', {q: '11'})).status.key, 'rsa_err_same_primes');
+});
+
+test('signature is valid for the original and fails for a changed message', async() => {
+    assert.equal((await run('signature')).status.key, 'sig_valid');
+    const bad = await run('signature', {received: 'Grade: 1'});
+    assert.equal(bad.status.key, 'sig_invalid');
+});
+
+test('password entropy of Summer2024 and the common password warning', async() => {
+    const r = await run('password-entropy');
+    assert.equal(r.outputs.pool, '62');
+    assert.equal(r.outputs.bits, (10 * Math.log2(62)).toFixed(1));
+    assert.equal((await run('password-entropy', {password: 'dragon'})).status.key, 'pw_common');
+    assert.equal((await run('password-entropy', {password: ''})).status.key, 'pw_empty');
+});
+
+test('rainbow table cracks dragon without a salt and fails with one', async() => {
+    const plain = await run('salt-rainbow');
+    assert.deepEqual(plain.status, {key: 'rainbow_found', a: 'dragon', ok: false});
+    const salted = await run('salt-rainbow', {usesalt: true});
+    assert.equal(salted.status.key, 'rainbow_notfound');
+});
+
+test('SQL login: the bypass works until the code uses a prepared statement', async() => {
+    const fixed = 'db.query("SELECT * FROM users WHERE name = ? AND password = ?", [username, password]);';
+    assert.equal((await run('sqli-login')).status, null);
+    const hit = await run('sqli-login', {username: "admin' -- "});
+    assert.equal(hit.status.key, 'sqli_exploited');
+    assert.equal(hit.outputs.response, 'login_ok');
+    assert.equal((await run('sqli-login', {username: "admin' -- ", code: fixed})).status.key, 'sqli_blocked');
+    assert.equal((await run('sqli-login', {username: "admin'"})).status.key, 'sqli_error');
+});
+
+test('SQL union leaks passwords until the code is fixed', async() => {
+    const attack = "zzz' UNION SELECT name, password FROM users -- ";
+    assert.equal((await run('sqli-union', {term: attack})).status.key, 'union_leak');
+    const fixed = (await run('sqli-union', {term: attack, code: 'db.query("SELECT name, price FROM products WHERE name LIKE ?", [term]);'}));
+    assert.equal(fixed.status.key, 'sqli_patched');
+    assert.equal(fixed.outputs.response, 'no_rows');
+});
+
+test('reflected XSS runs a script until the output is escaped', async() => {
+    assert.equal((await run('xss-reflected', {q: '<img src=x onerror=alert(1)>'})).status.key, 'xss_runs');
+    const safe = await run('xss-reflected', {q: '<script>alert(1)</script>', code: 'const html = "<h2>" + escapeHtml(query) + "</h2>";'});
+    assert.equal(safe.status.key, 'xss_safe');
+});
+
+test('stored XSS is stopped by a policy and by escaping', async() => {
+    const script = '<script>alert(1)</script>';
+    assert.equal((await run('xss-stored', {comment: script})).status.key, 'xss_runs');
+    assert.equal((await run('xss-stored', {comment: script, csp: "script-src 'self'"})).status.key, 'xss_blocked');
+    assert.equal((await run('xss-stored', {comment: '<img src=x onerror=alert(1)>', csp: "script-src 'self'"})).status.key, 'xss_runs');
+    assert.equal((await run('xss-stored', {comment: script, code: 'item = "<li>" + escapeHtml(comment.text) + "</li>";'})).status.key,
+        'xss_safe');
+});
+
+test('IDOR leaks another invoice until the owner is checked', async() => {
+    assert.equal((await run('idor')).status, null);
+    assert.equal((await run('idor', {id: '102'})).status.key, 'idor_leak');
+    assert.equal((await run('idor', {id: '102', code: 'return invoice.owner === user ? invoice : null;'})).status.key, 'idor_blocked');
+    assert.equal((await run('idor', {id: '999'})).status.key, 'idor_notfound');
+});
+
+test('JWT: guess the secret, forge an admin token, fix the server', async() => {
+    const base = await run('jwt');
+    assert.match(base.outputs.weak, /^jwt_secret_found/);
+    assert.equal(base.status.key, 'jwt_rejected');
+    const none = await run('jwt', {header: '{"alg":"none","typ":"JWT"}', payload: '{"sub":"alice","role":"admin"}'});
+    assert.equal(none.status.key, 'jwt_admin');
+    const forged = await run('jwt', {payload: '{"sub":"alice","role":"admin"}', signing: 'secret', secret: 'secret123'});
+    assert.equal(forged.status.key, 'jwt_admin');
+    const fixed = await run('jwt', {header: '{"alg":"none"}', payload: '{"role":"admin"}',
+        code: "jwt.verify(token, secret, {algorithms: ['HS256']});"});
+    assert.equal(fixed.status.key, 'jwt_rejected');
+    assert.equal((await run('jwt', {header: '{bad'})).status.key, 'jwt_bad_json');
+});
+
+test('cookie attributes are judged', async() => {
+    assert.deepEqual((await run('cookies')).status, {key: 'cookie_weak', a: 3, ok: false});
+    const good = await run('cookies', {cookie: 'Set-Cookie: session=7f3a9c; Path=/; Secure; HttpOnly; SameSite=Strict'});
+    assert.deepEqual(good.status, {key: 'cookie_ok', ok: true});
+    assert.equal((await run('cookies', {cookie: 'x'})).status.key, 'cookie_invalid');
+});
+
+test('the log presets show the attacker at the top and the counts of the task', async() => {
+    const ssh = await run('ssh-bruteforce');
+    const own = ssh.outputs.lines.split('\n').filter((l) => l.includes('203.0.113.45')).length;
+    assert.equal(ssh.outputs.top.split('\n')[0], `203.0.113.45  ${own}`);
+    assert.equal((await run('ssh-bruteforce', {filter: 'Failed.*203.0.113.45'})).status.a.n, 34);
+    assert.equal((await run('port-scan', {filter: 'DROP'})).status.a.n, 75);
+    assert.equal((await run('access-log', {filter: '198.51.100.66'})).status.a.n, 10);
+    assert.equal((await run('dns-traffic', {filter: 'TXT'})).status.a.n, 30);
+    assert.equal((await run('ssh-bruteforce')).status.key, 'log_count');
+    assert.equal((await run('ssh-bruteforce', {filter: '[unclosed'})).status.a.n, 0);
+});
+
+test('long logs are cut to the shown limit', async() => {
+    const r = await run('port-scan');
+    assert.equal(r.status.key, 'log_shown');
+    assert.equal(r.outputs.lines.split('\n').length, 100);
+});
+
+test('security headers: the sample is weak and the fixed headers pass', async() => {
+    const weak = await run('security-headers');
+    assert.equal(weak.status.key, 'headers_score');
+    assert.deepEqual(weak.status.a, {ok: 0, total: 6});
+    const fixed = await run('security-headers', {headers: [
+        'Strict-Transport-Security: max-age=31536000', "Content-Security-Policy: default-src 'self'", 'X-Frame-Options: DENY',
+        'X-Content-Type-Options: nosniff', 'Referrer-Policy: no-referrer', 'Server: Apache',
+    ].join('\n')});
+    assert.deepEqual(fixed.status, {key: 'headers_all_ok', ok: true});
+});
+
+test('the phishing preset wants exactly the four real indicators', async() => {
+    const start = await run('phishing-email');
+    assert.deepEqual(start.status, {key: 'phish_status', a: {found: 0, wrong: 0, total: 4}, ok: false});
+    const all = {domain: true, link: true, urgency: true, credentials: true};
+    assert.deepEqual((await run('phishing-email', all)).status, {key: 'phish_all', ok: true});
+    assert.equal((await run('phishing-email', {...all, name: true})).status.a.wrong, 1);
+    const {d} = tool('phishing-email');
+    assert.ok(d.fields.find((f) => f.name === 'email').readonly);
+});
+
+test('the authentication preset flags the forged message and accepts a genuine one', async() => {
+    const forged = await run('spf-dkim-dmarc');
+    assert.deepEqual(forged.status, {key: 'auth_failed', a: 4, ok: false});
+    assert.match(forged.outputs.report, /^auth_spf: fail, check_fail$/m);
+    const genuine = [
+        'Return-Path: <news@acme-bank.example>', 'From: Acme Bank <news@acme-bank.example>',
+        'Authentication-Results: mx.example.org; spf=pass smtp.mailfrom=acme-bank.example; dkim=pass header.d=acme-bank.example;',
+        ' dmarc=pass header.from=acme-bank.example',
+    ].join('\n');
+    assert.deepEqual((await run('spf-dkim-dmarc', {headers: genuine})).status, {key: 'auth_all_pass', ok: true});
+});
+
+test('the certificate preset fails everything and passes after the fix', async() => {
+    assert.deepEqual((await run('fake-wifi-cert')).status, {key: 'cert_failed', a: 4, ok: false});
+    const fixed = ['Subject: CN=bank.example', 'Issuer: CN=Example Trust CA', 'Not Before: 2026-01-01', 'Not After: 2027-01-01',
+        'SAN: bank.example', 'Signature: sha256WithRSAEncryption'].join('\n');
+    assert.deepEqual((await run('fake-wifi-cert', {cert: fixed})).status, {key: 'cert_all_ok', ok: true});
+});
+
+test('the TOTP preset gives the RFC 6238 code and rejects a bad secret or time', async() => {
+    const r = await run('totp');
+    assert.deepEqual([r.outputs.code, r.outputs.counter, r.outputs.left], ['287082', '1', '1']);
+    assert.equal((await run('totp', {time: '89'})).outputs.code, (await run('totp', {time: '60'})).outputs.code);
+    assert.equal((await run('totp', {digits: '8'})).outputs.code, '94287082');
+    assert.equal((await run('totp', {secret: 'abc1'})).status.key, 'totp_bad_secret');
+    assert.equal((await run('totp', {time: 'x'})).status.key, 'err_numbers');
+});
+
+test('the decode preset peels Base64 and URL encoding and warns about the payload', async() => {
+    const auto = await run('decode-payload');
+    assert.equal(auto.outputs.result, '../../etc/passwd');
+    assert.equal(auto.outputs.layers, 'base64 > url');
+    assert.equal(auto.status.key, 'decode_attack');
+    assert.equal((await run('decode-payload', {encoding: 'hex'})).status.key, 'decode_none');
+    assert.equal((await run('decode-payload', {input: 'SGVsbG8=', encoding: 'base64'})).status.key, 'decode_ok');
+});
