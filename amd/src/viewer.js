@@ -29,6 +29,7 @@ import {getString, getStrings} from 'core/str';
 import {parseConfig} from './schema';
 import {expand} from './presets';
 import {mount} from './modules/tool';
+import {fullscreenButton} from './fullscreen';
 import {describe as describeClassic} from './modules/crypto_classic';
 import {describe as describeModern} from './modules/crypto_modern';
 import {describe as describePassword} from './modules/password_lab';
@@ -102,6 +103,9 @@ const render = async(el) => {
     const {html, js} = await Templates.renderForPromise('filter_cyberlab/workspace', context);
     Templates.replaceNodeContents(el, html, js);
     el.setAttribute('data-cyberlab-ready', '1');
+    const [label, exitLabel] = await getStrings(['fullscreen', 'exitfullscreen'].map((key) => ({key, component})));
+    const frame = el.querySelector('.cyberlab-workspace');
+    frame.querySelector('.card-body').prepend(fullscreenButton({root: frame, label, exitLabel}));
     const describe = DESCRIBERS[config.module];
     const tool = el.querySelector('[data-region="tool"]');
     if (!describe) {

@@ -88,3 +88,28 @@
         display: none;
     }
 }
+
+/* Full screen of the workspace (filter_cyberlab/fullscreen), when the browser cannot do it itself. */
+html.cyberlab-noscroll,
+html.cyberlab-noscroll body {
+    overflow: hidden;
+}
+
+.cyberlab-workspace.cyberlab-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    margin: 0;
+    overflow: auto;
+    border-radius: 0;
+    background-color: var(--bs-body-bg, #fff);
+}
+
+.cyberlab-workspace .cyberlab-fullscreen-button {
+    float: right;
+    margin-left: 0.5rem;
+}
+
+.cyberlab-workspace.cyberlab-fullscreen .cyberlab-output {
+    max-height: none;
+}
