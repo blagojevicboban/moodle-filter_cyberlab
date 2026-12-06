@@ -1,6 +1,6 @@
 <div>
   <p><strong>CyberLab Viewer: cybersecurity exercises</strong></p>
-  <p><em>Hands-on cybersecurity exercises that run in the browser: ciphers, web attacks and fixes, log forensics and phishing, 27 ready exercises inside any Moodle text.</em></p>
+  <p><em>Hands-on cybersecurity exercises that run in the browser: ciphers, PKI, password cracking, wireless and TLS crypto, web attacks and fixes, log forensics and incident response, 73 ready exercises inside any Moodle text.</em></p>
   <div>
     <a href="https://github.com/blagojevicboban/moodle-filter_cyberlab/actions/workflows/ci.yml" target="_blank" rel="noreferrer noopener"><img src="https://github.com/blagojevicboban/moodle-filter_cyberlab/actions/workflows/ci.yml/badge.svg" alt="Moodle Plugin CI"></a>
     <a href="https://moodle.org" target="_blank" rel="noreferrer noopener"><img src="https://img.shields.io/badge/Moodle-4.5%20to%205.3-orange.svg" alt="Moodle 4.5 to 5.3"></a>
@@ -10,20 +10,22 @@
   <p><strong>Live demo:</strong> try the plugins on <a href="https://demo.codelabedu.com/course/view.php?id=20" target="_blank" rel="noreferrer noopener">demo.codelabedu.com</a>. Log in as a guest, or use the demo accounts <strong>teacher</strong> and <strong>student</strong>, password <strong>Demo-2026</strong>.</p>
 
   <hr>
-  <p><strong>What's new in 0.3.0</strong></p>
+  <p><strong>What's new in 0.8.0</strong></p>
   <ul>
-    <li><strong>27 ready exercises</strong> in five groups: cryptography, passwords, application security, forensics and phishing.</li>
-    <li><strong>11 modules:</strong> classic and modern crypto, password lab, SQL injection, XSS, JWT, IDOR, cookies, log forensics, security headers and phishing lab.</li>
-    <li><strong>Hints</strong> that open one by one, and four modes: attack and fix, analyse, capture the flag and calculate.</li>
+    <li><strong>73 ready exercises</strong> covering the full Information System Security curriculum: classical and modern cryptography, steganography, PKI, password attacks, access control, wireless and TLS crypto, web and OS security, and incident response.</li>
+    <li><strong>PKI and wireless crypto:</strong> pure-JS ASN.1/DER X.509 certificate inspector with chain and CRL checks, GnuPG key exchange simulation, ACME HTTP-01 walkthrough, WEP IV reuse, WPA2 4-way handshake cracking and TLS 1.3 handshake.</li>
+    <li><strong>Web, OS and fundamentals:</strong> CSRF attack and fix, web server hardening, Linux privilege escalation audit, malware classification, 3-2-1 ransomware backups, OAuth 2.0 with PKCE, attack lifecycle phases and National CERT reporting.</li>
+    <li><strong>ECB picture upload:</strong> students can encrypt their own pictures locally in the browser in ECB and CBC modes.</li>
   </ul>
 
   <hr>
   <p><strong>Features</strong></p>
   <ul>
     <li><strong>Safe by design:</strong> every attack happens on simulated objects in the browser. Nothing malicious is sent to Moodle or to the internet.</li>
-    <li><strong>Cryptography:</strong> Caesar brute force, Vigenere, frequency analysis, avalanche effect, HMAC, Diffie-Hellman, small RSA and digital signatures.</li>
-    <li><strong>Attack and fix:</strong> SQL injection, reflected and stored XSS, weak JWT, IDOR and insecure cookies, each with the fix.</li>
-    <li><strong>Forensics:</strong> SSH brute force, port scan, access log, DNS traffic, security headers and Base64, hex and URL payloads.</li>
+    <li><strong>Cryptography and PKI:</strong> classical ciphers (Caesar, Playfair, Hill, transposition, Vigenere analysis, OTP), AES rounds and modes, RC4, hashes, modular arithmetic, Diffie-Hellman MITM, RSA, small elliptic curves, X.509 ASN.1/DER, GnuPG and ACME.</li>
+    <li><strong>Passwords, access control and wireless:</strong> entropy, salted hashes, MD5/NTLM/NetNTLMv2/SHA-256/bcrypt cracking, access control matrix, 2FA, WEP, WPA2 and TLS 1.3.</li>
+    <li><strong>Attack and fix:</strong> SQL injection, reflected and stored XSS, CSRF, weak JWT, IDOR, insecure cookies, OAuth 2.0 PKCE and web server hardening.</li>
+    <li><strong>Forensics and OS:</strong> SSH brute force, port scan, access log, DNS traffic, security headers, LSB and SNOW steganography, Linux privilege escalation, malware IOCs, 3-2-1 backups and CERT reporting.</li>
     <li><strong>Phishing and authentication:</strong> phishing email, SPF, DKIM and DMARC, a fake HTTPS certificate and TOTP.</li>
     <li><strong>Translatable:</strong> English and Serbian (Latin and Cyrillic) strings.</li>
   </ul>
