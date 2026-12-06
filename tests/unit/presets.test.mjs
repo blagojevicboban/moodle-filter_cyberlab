@@ -62,8 +62,8 @@ const run = async(id, override) => {
     return d.compute(values, (key) => key);
 };
 
-test('there are fifty-three presets and each one validates', () => {
-    assert.equal(Object.keys(PRESETS).length, 53);
+test('there are fifty-five presets and each one validates', () => {
+    assert.equal(Object.keys(PRESETS).length, 55);
     for (const [id, p] of Object.entries(PRESETS)) {
         assert.deepEqual(validate({schema: 'cyberlab-v1', module: p.module, preset: id}), {ok: true, errors: []}, id);
     }

@@ -23,8 +23,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {md4, md5, sha256, utf16le} from '../../amd/src/lib/hashes.js';
-import {HASH_TYPES, bruteForce, crack, parseEntries, parseMatrix, compareMatrix, variants} from '../../amd/src/lib/attacks.js';
+import {md4, md5, sha256, utf16le, hmacMd5} from '../../amd/src/lib/hashes.js';
+import {hex, utf8} from '../../amd/src/lib/bytes.js';
+import {HASH_TYPES, bruteForce, crack, parseEntries, parseCaptures, captureLine, parseMatrix, compareMatrix, variants} from '../../amd/src/lib/attacks.js';
 import {PRESETS, expand} from '../../amd/src/presets.js';
 import {describe as password} from '../../amd/src/modules/password_lab.js';
 
@@ -144,4 +145,36 @@ test('the access matrix: full rights are too much, the right rights are accepted
     assert.deepEqual(parseMatrix('hacker: site=r').error, 'hacker');
     assert.deepEqual(parseMatrix('guest: site=x').error, 'site=x');
     assert.deepEqual(compareMatrix(parseMatrix('guest: backup=m').matrix).excess, ['guest backup: m > -']);
+});
+
+test('HMAC-MD5 matches the RFC 2202 vector', () => {
+    const key = new Uint8Array(16).fill(0x0b);
+    assert.equal(hex(hmacMd5(key, utf8('Hi There'))), '9294727a3638bb1c13f48ef8158bfc9d');
+});
+
+test('NetNTLMv2 captures verify with the right password and match an independent computation', async() => {
+    const line = captureLine('alice', 'CORP', 'password', '1122334455667788', '0101000000000000aabb');
+    assert.equal(line.split(':')[4], 'f3cc69387bb10cd2dbe336bcb329a0d1');
+    assert.equal(parseCaptures('alice:x:CORP:1122334455667788:ab:cd'), null);
+    assert.equal(parseCaptures('alice::CORP:11:ab:cd'), null);
+    assert.equal(parseCaptures(line).length, 1);
+});
+
+test('the Responder exercise cracks the weak captures and leaves the strong one', async() => {
+    const r = await run('responder-netntlmv2');
+    assert.ok(r.outputs.results.includes('jmilic: ?'));
+    assert.ok(r.outputs.results.includes('pjovanovic: qwerty'));
+    assert.ok(r.outputs.results.includes('svc_sql: ?'));
+    const rules = await run('responder-netntlmv2', {rule_cap: true, rule_digits: true});
+    assert.ok(rules.outputs.results.includes('jmilic: Summer2024'));
+    assert.equal(rules.status.key, 'crack_some');
+});
+
+test('the two-factor exercise: only the security key withstands every attack, push gives way to fatigue', async() => {
+    const push = await run('mfa-push');
+    assert.equal(push.status.key, 'mfa_some');
+    assert.equal(push.status.a, 3);
+    assert.ok(push.outputs.results.includes('mfa_attack_fatigue: mfa_falls'));
+    assert.equal((await run('mfa-push', {method: 'fido'})).status.key, 'mfa_all');
+    assert.equal((await run('mfa-push', {method: 'pushnum'})).status.a, 2);
 });

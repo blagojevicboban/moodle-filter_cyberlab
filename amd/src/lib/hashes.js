@@ -197,3 +197,18 @@ export const sha256 = (bytes) => {
     }
     return hexWords(h, false);
 };
+
+/**
+ * HMAC-MD5 (RFC 2104), the keyed hash of NTLMv2.
+ *
+ * @param {Uint8Array} key
+ * @param {Uint8Array} message
+ * @returns {Uint8Array} 16 bytes
+ */
+export const hmacMd5 = (key, message) => {
+    const unhex = (h) => Uint8Array.from(h.match(/../g), (b) => parseInt(b, 16));
+    const block = new Uint8Array(64);
+    block.set(key.length > 64 ? unhex(md5(key)) : key);
+    const inner = Uint8Array.from([...block.map((b) => b ^ 0x36), ...message]);
+    return unhex(md5(Uint8Array.from([...block.map((b) => b ^ 0x5c), ...unhex(md5(inner))])));
+};

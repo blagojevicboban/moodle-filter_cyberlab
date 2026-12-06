@@ -21,11 +21,13 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {HASH_TYPES, MAX_HASHES, parseEntries, crack, parseMatrix, compareMatrix, views, ACCESS} from '../lib/attacks';
+import {HASH_TYPES, MAX_HASHES, parseEntries, parseCaptures, crack, mfaVerdicts, MFA_METHODS, parseMatrix, compareMatrix,
+    views, ACCESS} from '../lib/attacks';
 import {humanDuration} from '../lib/password';
 import {textField, selectField, checkField, numberField, output, failed} from './fields';
 
-const TYPES = [['md5', 'hash_md5'], ['ntlm', 'hash_ntlm'], ['sha256salt', 'hash_sha256salt'], ['bcrypt', 'hash_bcrypt']];
+const TYPES = [['md5', 'hash_md5'], ['ntlm', 'hash_ntlm'], ['sha256salt', 'hash_sha256salt'], ['bcrypt', 'hash_bcrypt'],
+    ['netntlmv2', 'hash_netntlmv2']];
 const CHARSETS = [['none', 'charset_none'], ['digits', 'charset_digits'], ['lower', 'charset_lower'],
     ['lowerdigits', 'charset_lowerdigits']];
 
@@ -43,7 +45,8 @@ const crackTool = (p) => ({
         'dur_second', 'dur_minute', 'dur_hour', 'dur_day', 'dur_year', 'dur_centuries'],
     compute: (v, t) => {
         const type = HASH_TYPES[v.type] || HASH_TYPES.md5;
-        const entries = parseEntries(v.hashes, type.salted, !!type.caseSensitive);
+        const entries = v.type === 'netntlmv2' ? parseCaptures(v.hashes) :
+            parseEntries(v.hashes, type.salted, !!type.caseSensitive);
         if (entries === null) {
             return failed('crack_bad');
         }
@@ -67,6 +70,19 @@ const crackTool = (p) => ({
             status: r.truncated ? {key: 'crack_limit', a: type.maxHashes || MAX_HASHES, ok: true} :
                 {key, a: {found: r.found.length, total: entries.length}, ok: r.found.length === 0},
         };
+    },
+});
+
+const mfaTool = (p) => ({
+    fields: [selectField(p, 'method', 'label_mfa_method', MFA_METHODS.map((m) => [m, 'mfa_' + m]))],
+    outputs: [output('results', 'label_mfa_results')],
+    keys: ['mfa_all', 'mfa_some', 'mfa_resists', 'mfa_falls', 'mfa_attack_phish', 'mfa_attack_simswap', 'mfa_attack_fatigue',
+        'mfa_attack_malware'],
+    compute: (v, t) => {
+        const rows = mfaVerdicts(v.method) || mfaVerdicts(MFA_METHODS[0]);
+        const falls = rows.filter((r) => !r.resists).length;
+        const results = rows.map((r) => `${t('mfa_attack_' + r.attack)}: ${t(r.resists ? 'mfa_resists' : 'mfa_falls')}`).join('\n');
+        return {outputs: {results}, status: falls === 0 ? {key: 'mfa_all', ok: true} : {key: 'mfa_some', a: falls, ok: false}};
     },
 });
 
@@ -95,4 +111,4 @@ const accessTool = (p) => ({
 export const NAMES = ACCESS;
 
 /** The tools, by the tool name of the scenario. */
-export const TOOLS = {crack: crackTool, access: accessTool};
+export const TOOLS = {crack: crackTool, access: accessTool, mfa: mfaTool};
