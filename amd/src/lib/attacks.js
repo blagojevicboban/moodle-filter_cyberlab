@@ -21,7 +21,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {md4, md5, sha256, utf16le} from './hashes';
+import {md4, md5, sha256, utf16le, hmacMd5} from './hashes';
+import {fromHex, hex} from './bytes';
 import {bcryptDigest} from './bcrypt';
 import {COMMON_PASSWORDS} from './password';
 
@@ -38,6 +39,12 @@ const BCRYPT_MAX_HASHES = 1000;
  * hash column; its case matters, unlike the hexadecimal digests of the other types.
  */
 export const HASH_TYPES = {
+    // The salt of NetNTLMv2 is the rest of the captured exchange: user|domain|server challenge|blob (hexadecimal).
+    netntlmv2: {salted: true, rate: 6e9, hash: (password, salt) => {
+        const [user, domain, challenge, blob] = salt.split('|');
+        const key = hmacMd5(fromHex(md4(utf16le(password))), utf16le(user.toUpperCase() + domain));
+        return hex(hmacMd5(key, Uint8Array.from([...fromHex(challenge), ...fromHex(blob)])));
+    }},
     md5: {salted: false, rate: 1e10, hash: (password) => md5(new TextEncoder().encode(password))},
     ntlm: {salted: false, rate: 2e10, hash: (password) => md4(utf16le(password))},
     sha256salt: {salted: true, rate: 3e9, hash: (password, salt) => sha256(new TextEncoder().encode(salt + password))},
@@ -81,6 +88,39 @@ export const parseEntries = (text, salted, caseSensitive = false) => {
     }
     return entries.length > 0 ? entries : null;
 };
+
+/**
+ * Parse a Responder capture, one per line in the form John the Ripper reads:
+ * user::DOMAIN:server challenge:NTProofStr:blob (hexadecimal).
+ *
+ * @param {string} text
+ * @returns {{user: string, salt: string, hash: string}[]|null} null when a line is wrong
+ */
+export const parseCaptures = (text) => {
+    const entries = [];
+    for (const line of String(text).split(/\r?\n/).map((l) => l.trim()).filter((l) => l !== '')) {
+        const [user, empty, domain, challenge, proof, blob, ...rest] = line.split(':');
+        const isHex = (h, n) => /^[0-9a-fA-F]+$/.test(h || '') && h.length % 2 === 0 && (n === 0 || h.length === n);
+        if (rest.length || empty !== '' || !user || !domain || !isHex(challenge, 16) || !isHex(proof, 32) || !isHex(blob, 0)) {
+            return null;
+        }
+        entries.push({user, salt: [user, domain, challenge, blob].join('|'), hash: proof.toLowerCase()});
+    }
+    return entries.length > 0 ? entries : null;
+};
+
+/**
+ * Build the line of a capture for a password, as Responder would log it.
+ *
+ * @param {string} user
+ * @param {string} domain
+ * @param {string} password
+ * @param {string} challenge 16 hexadecimal digits
+ * @param {string} blob hexadecimal
+ * @returns {string}
+ */
+export const captureLine = (user, domain, password, challenge, blob) =>
+    `${user}::${domain}:${challenge}:${HASH_TYPES.netntlmv2.hash(password, [user, domain, challenge, blob].join('|'))}:${blob}`;
 
 /**
  * The variants of a word the rules produce, without the word itself.

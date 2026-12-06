@@ -21,11 +21,13 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {HASH_TYPES, MAX_HASHES, parseEntries, crack, parseMatrix, compareMatrix, views, ACCESS} from '../lib/attacks';
+import {HASH_TYPES, MAX_HASHES, parseEntries, parseCaptures, crack, parseMatrix, compareMatrix, views, ACCESS}
+    from '../lib/attacks';
 import {humanDuration} from '../lib/password';
 import {textField, selectField, checkField, numberField, output, failed} from './fields';
 
-const TYPES = [['md5', 'hash_md5'], ['ntlm', 'hash_ntlm'], ['sha256salt', 'hash_sha256salt'], ['bcrypt', 'hash_bcrypt']];
+const TYPES = [['md5', 'hash_md5'], ['ntlm', 'hash_ntlm'], ['sha256salt', 'hash_sha256salt'], ['bcrypt', 'hash_bcrypt'],
+    ['netntlmv2', 'hash_netntlmv2']];
 const CHARSETS = [['none', 'charset_none'], ['digits', 'charset_digits'], ['lower', 'charset_lower'],
     ['lowerdigits', 'charset_lowerdigits']];
 
@@ -43,7 +45,8 @@ const crackTool = (p) => ({
         'dur_second', 'dur_minute', 'dur_hour', 'dur_day', 'dur_year', 'dur_centuries'],
     compute: (v, t) => {
         const type = HASH_TYPES[v.type] || HASH_TYPES.md5;
-        const entries = parseEntries(v.hashes, type.salted, !!type.caseSensitive);
+        const entries = v.type === 'netntlmv2' ? parseCaptures(v.hashes) :
+            parseEntries(v.hashes, type.salted, !!type.caseSensitive);
         if (entries === null) {
             return failed('crack_bad');
         }

@@ -23,7 +23,7 @@
 
 import {caesar, vigenere} from './lib/classic';
 import {affine, otpLetters} from './lib/ciphers';
-import {HASH_TYPES} from './lib/attacks';
+import {HASH_TYPES, captureLine} from './lib/attacks';
 
 const FREQ_PLAIN = 'it was the best of times it was the worst of times it was the age of wisdom it was the age of foolishness ' +
     'it was the epoch of belief it was the epoch of incredulity';
@@ -144,6 +144,12 @@ export const PRESETS = {
     'crack-bcrypt': {module: 'password_lab', mode: 'analyse', hintCount: 3, params: {tool: 'crack', type: 'bcrypt',
         dictionary: true, hashes: stored('bcrypt', [['alice', 'dragon', 'Qf3kLpXz9mNc1VrS0TbhWe'],
             ['bob', 'dragon', 'Hn8dYtAo2sKqUe6CfZxjLm'], ['carol', 'xQ7!mZ#v2', 'Rk1oPwVn4tGhC9sLbYdXzE']])}},
+    'responder-netntlmv2': {module: 'password_lab', mode: 'analyse', hintCount: 3, params: {tool: 'crack', type: 'netntlmv2',
+        dictionary: true, hashes: [
+            ['jmilic', 'Summer2024', '1a2b3c4d5e6f7081', '0101000000000000c0a8d9e2b4f1d701aa11bb22cc33dd440000000002000800'],
+            ['pjovanovic', 'qwerty', '8877665544332211', '0101000000000000d8c2e4f0b4f1d701ff00ee11dd22cc330000000002000800'],
+            ['svc_sql', 'Xw9#rT5!kQ2mLp', '0f1e2d3c4b5a6978', '0101000000000000e5f6a7b8b4f1d701123456789abcdef00000000002000800']]
+            .map(([user, password, challenge, blob]) => captureLine(user, 'FIRMA', password, challenge, blob)).join('\n')}},
     'access-matrix': {module: 'password_lab', mode: 'calculate', hintCount: 3, params: {tool: 'access', matrix: ALL_RIGHTS}},
 };
 
