@@ -54,7 +54,12 @@ const crackTool = (p) => ({
         const seconds = humanDuration(r.hashes / type.rate);
         const lines = r.found.map((f) => `${f.user}: ${f.password}  (${t('how_' + f.how)}, ${f.hashes})`)
             .concat(r.left.map((u) => `${u}: ?`));
-        const key = r.found.length === 0 ? 'crack_none' : (r.left.length === 0 ? 'crack_all' : 'crack_some');
+        let key = 'crack_some';
+        if (r.found.length === 0) {
+            key = 'crack_none';
+        } else if (r.left.length === 0) {
+            key = 'crack_all';
+        }
         return {
             outputs: {results: lines.join('\n'), hashes: String(r.hashes),
                 estimate: t('dur_' + seconds.unit, seconds.value < 10 ? seconds.value.toFixed(3) :

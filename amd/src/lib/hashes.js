@@ -45,7 +45,7 @@ const pad = (bytes, littleEndian) => {
     padded[bytes.length] = 0x80;
     const view = new DataView(padded.buffer);
     const bits = bytes.length * 8;
-    view.setUint32(padded.length - (littleEndian ? 8 : 4), littleEndian ? bits >>> 0 : bits >>> 0, littleEndian);
+    view.setUint32(padded.length - (littleEndian ? 8 : 4), bits >>> 0, littleEndian);
     view.setUint32(padded.length - (littleEndian ? 4 : 8), Math.floor(bits / 4294967296), littleEndian);
     return view;
 };
