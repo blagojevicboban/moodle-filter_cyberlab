@@ -4,7 +4,7 @@ CyberLab turns an embedded exercise into a live cybersecurity laboratory in the 
 application security (attack and fix), log and phishing analysis, and CTF tasks. Everything runs in the browser over simulated
 objects: no vulnerable server is needed and nothing the student does can reach the real server.
 
-**Status: 0.3.0 alpha (phase 2).** Eleven modules and 52 ready exercises, all in the browser and tested in Node and in a real
+**Status: 0.4.0 alpha (phases C1, C2, C5).** Eleven modules and 53 ready exercises, all in the browser and tested in Node and in a real
 browser:
 
 - **crypto_classic:** Caesar (with all 25 shifts listed), Vigenere, frequency analysis with a letter chart, Playfair,
