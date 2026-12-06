@@ -141,6 +141,9 @@ export const PRESETS = {
     'crack-salted': {module: 'password_lab', mode: 'analyse', hintCount: 3, params: {tool: 'crack', type: 'sha256salt',
         dictionary: true, hashes: stored('sha256salt', [['alice', 'dragon', 'k9Zq'], ['bob', 'dragon', 'p2Xe'],
             ['carol', 'monkey', 'm7Lw']])}},
+    'crack-bcrypt': {module: 'password_lab', mode: 'analyse', hintCount: 3, params: {tool: 'crack', type: 'bcrypt',
+        dictionary: true, hashes: stored('bcrypt', [['alice', 'dragon', 'Qf3kLpXz9mNc1VrS0TbhWe'],
+            ['bob', 'dragon', 'Hn8dYtAo2sKqUe6CfZxjLm'], ['carol', 'xQ7!mZ#v2', 'Rk1oPwVn4tGhC9sLbYdXzE']])}},
     'access-matrix': {module: 'password_lab', mode: 'calculate', hintCount: 3, params: {tool: 'access', matrix: ALL_RIGHTS}},
 };
 

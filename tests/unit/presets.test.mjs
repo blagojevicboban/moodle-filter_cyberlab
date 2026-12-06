@@ -62,10 +62,19 @@ const run = async(id, override) => {
     return d.compute(values, (key) => key);
 };
 
-test('there are fifty-two presets and each one validates', () => {
-    assert.equal(Object.keys(PRESETS).length, 52);
+test('there are fifty-three presets and each one validates', () => {
+    assert.equal(Object.keys(PRESETS).length, 53);
     for (const [id, p] of Object.entries(PRESETS)) {
         assert.deepEqual(validate({schema: 'cyberlab-v1', module: p.module, preset: id}), {ok: true, errors: []}, id);
+    }
+});
+
+test('no tool names a field and an output the same: tool.js looks both up by data-region, so a clash corrupts the field', () => {
+    for (const id of Object.keys(PRESETS)) {
+        const {d} = tool(id);
+        const fieldNames = new Set(d.fields.map((f) => f.name));
+        const clashes = d.outputs.map((o) => o.name).filter((name) => fieldNames.has(name));
+        assert.deepEqual(clashes, [], id);
     }
 });
 

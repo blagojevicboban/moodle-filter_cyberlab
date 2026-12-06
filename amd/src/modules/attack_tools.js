@@ -25,7 +25,7 @@ import {HASH_TYPES, MAX_HASHES, parseEntries, crack, parseMatrix, compareMatrix,
 import {humanDuration} from '../lib/password';
 import {textField, selectField, checkField, numberField, output, failed} from './fields';
 
-const TYPES = [['md5', 'hash_md5'], ['ntlm', 'hash_ntlm'], ['sha256salt', 'hash_sha256salt']];
+const TYPES = [['md5', 'hash_md5'], ['ntlm', 'hash_ntlm'], ['sha256salt', 'hash_sha256salt'], ['bcrypt', 'hash_bcrypt']];
 const CHARSETS = [['none', 'charset_none'], ['digits', 'charset_digits'], ['lower', 'charset_lower'],
     ['lowerdigits', 'charset_lowerdigits']];
 
@@ -38,12 +38,12 @@ const crackTool = (p) => ({
         checkField(p, 'rule_digits', 'label_rule_digits'), checkField(p, 'rule_leet', 'label_rule_leet'),
         checkField(p, 'rule_bang', 'label_rule_bang'), selectField(p, 'charset', 'label_charset', CHARSETS),
         numberField(p, 'maxlen', 'label_maxlen', 4)],
-    outputs: [output('results', 'label_cracked'), output('hashes', 'label_hashes_done'), output('estimate', 'label_estimate')],
+    outputs: [output('results', 'label_cracked'), output('hashcount', 'label_hashes_done'), output('estimate', 'label_estimate')],
     keys: ['crack_none', 'crack_some', 'crack_all', 'crack_limit', 'crack_bad', 'how_dictionary', 'how_rules', 'how_brute',
         'dur_second', 'dur_minute', 'dur_hour', 'dur_day', 'dur_year', 'dur_centuries'],
     compute: (v, t) => {
         const type = HASH_TYPES[v.type] || HASH_TYPES.md5;
-        const entries = parseEntries(v.hashes, type.salted);
+        const entries = parseEntries(v.hashes, type.salted, !!type.caseSensitive);
         if (entries === null) {
             return failed('crack_bad');
         }
@@ -61,10 +61,10 @@ const crackTool = (p) => ({
             key = 'crack_all';
         }
         return {
-            outputs: {results: lines.join('\n'), hashes: String(r.hashes),
+            outputs: {results: lines.join('\n'), hashcount: String(r.hashes),
                 estimate: t('dur_' + seconds.unit, seconds.value < 10 ? seconds.value.toFixed(3) :
                     String(Math.round(seconds.value)))},
-            status: r.truncated ? {key: 'crack_limit', a: MAX_HASHES, ok: true} :
+            status: r.truncated ? {key: 'crack_limit', a: type.maxHashes || MAX_HASHES, ok: true} :
                 {key, a: {found: r.found.length, total: entries.length}, ok: r.found.length === 0},
         };
     },

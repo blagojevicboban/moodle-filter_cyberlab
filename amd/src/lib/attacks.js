@@ -22,16 +22,29 @@
  */
 
 import {md4, md5, sha256, utf16le} from './hashes';
+import {bcryptDigest} from './bcrypt';
 import {COMMON_PASSWORDS} from './password';
 
 /** Most hashes one run computes: the browser has to stay responsive. */
 export const MAX_HASHES = 1500000;
 
-/** Hash types of the exercise: how a password becomes a stored value, and a rough guess rate of a graphics card. */
+/** Bcrypt is deliberately slow: a run has to stay far below MAX_HASHES to keep the browser responsive. */
+export const BCRYPT_COST = 4;
+const BCRYPT_MAX_HASHES = 1000;
+
+/**
+ * Hash types of the exercise: how a password becomes a stored value, a rough guess rate of a graphics card, and the
+ * most hashes one run may compute. bcrypt's hash keeps only the 31-character digest, to compare against the entries'
+ * hash column; its case matters, unlike the hexadecimal digests of the other types.
+ */
 export const HASH_TYPES = {
     md5: {salted: false, rate: 1e10, hash: (password) => md5(new TextEncoder().encode(password))},
     ntlm: {salted: false, rate: 2e10, hash: (password) => md4(utf16le(password))},
     sha256salt: {salted: true, rate: 3e9, hash: (password, salt) => sha256(new TextEncoder().encode(salt + password))},
+    bcrypt: {
+        salted: true, caseSensitive: true, rate: 2e4, maxHashes: BCRYPT_MAX_HASHES,
+        hash: (password, salt) => bcryptDigest(password, salt, BCRYPT_COST),
+    },
 };
 
 /** The small word list of the exercise: common passwords and the words of a school. */
@@ -53,16 +66,18 @@ const LEET = {a: '4', e: '3', i: '1', o: '0', s: '5'};
  *
  * @param {string} text
  * @param {boolean} salted
+ * @param {boolean} caseSensitive keep the hash's case instead of folding it to lower case (bcrypt)
  * @returns {{user: string, salt: string, hash: string}[]|null} null when a line is wrong
  */
-export const parseEntries = (text, salted) => {
+export const parseEntries = (text, salted, caseSensitive = false) => {
     const entries = [];
     for (const line of String(text).split(/\r?\n/).map((l) => l.trim()).filter((l) => l !== '')) {
         const parts = line.split(':');
         if (parts.length !== (salted ? 3 : 2) || parts.some((p) => p === '')) {
             return null;
         }
-        entries.push({user: parts[0], salt: salted ? parts[1] : '', hash: parts[parts.length - 1].toLowerCase()});
+        const hash = parts[parts.length - 1];
+        entries.push({user: parts[0], salt: salted ? parts[1] : '', hash: caseSensitive ? hash : hash.toLowerCase()});
     }
     return entries.length > 0 ? entries : null;
 };
@@ -137,6 +152,7 @@ export function* bruteForce(charset, maxLength) {
  */
 export const crack = (job) => {
     const type = HASH_TYPES[job.type];
+    const maxHashes = type.maxHashes || MAX_HASHES;
     const open = new Map(job.entries.map((e) => [e.user, e]));
     const found = [];
     let hashes = 0;
@@ -184,7 +200,7 @@ export const crack = (job) => {
             if (open.size === 0) {
                 break;
             }
-            if (hashes >= MAX_HASHES) {
+            if (hashes >= maxHashes) {
                 truncated = true;
                 break;
             }

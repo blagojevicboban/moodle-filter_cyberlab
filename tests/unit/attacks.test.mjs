@@ -103,7 +103,29 @@ test('the cracking exercise refuses wrong input and stops at the limit', async()
     assert.equal((await run('crack-salted', {hashes: 'alice:abc'})).status.key, 'crack_bad');
     const limit = await run('crack-md5', {dictionary: false, charset: 'lowerdigits', maxlen: '8'});
     assert.equal(limit.status.key, 'crack_limit');
-    assert.equal(limit.outputs.hashes, '1500000');
+    assert.equal(limit.outputs.hashcount, '1500000');
+});
+
+test('the bcrypt exercise: still broken by the dictionary, but a strong password and the limit stay out of reach', async() => {
+    const r = await run('crack-bcrypt');
+    assert.ok(r.outputs.results.includes('alice: dragon'));
+    assert.ok(r.outputs.results.includes('bob: dragon'));
+    assert.ok(r.outputs.results.includes("carol: ?"));
+    assert.equal(r.status.key, 'crack_some');
+    const limit = await run('crack-bcrypt', {dictionary: false, charset: 'digits', maxlen: '8'});
+    assert.equal(limit.status.key, 'crack_limit');
+    // A salted type checks the limit between candidates, not between users, so it can overshoot by up to (users - 1).
+    assert.ok(Number(limit.outputs.hashcount) >= 1000 && Number(limit.outputs.hashcount) < 1000 + 3);
+});
+
+test('bcrypt is salted per user and its digest is kept case-sensitive, unlike the other hash types', () => {
+    const digest = HASH_TYPES.bcrypt.hash('dragon', 'aaaaaaaaaaaaaaaaaaaaaa');
+    assert.notEqual(digest, HASH_TYPES.bcrypt.hash('dragon', 'bbbbbbbbbbbbbbbbbbbbbb'));
+    const entries = parseEntries(`alice:aaaaaaaaaaaaaaaaaaaaaa:${digest}`, true, true);
+    assert.equal(crack({type: 'bcrypt', entries, dictionary: true, rules: {}, charset: '', maxLength: 1}).found.length, 1);
+    const wrongCase = parseEntries(`alice:aaaaaaaaaaaaaaaaaaaaaa:${digest.toUpperCase()}`, true, true);
+    assert.equal(crack({type: 'bcrypt', entries: wrongCase, dictionary: true, rules: {}, charset: '', maxLength: 1})
+        .found.length, 0);
 });
 
 test('the access matrix: full rights are too much, the right rights are accepted', async() => {
