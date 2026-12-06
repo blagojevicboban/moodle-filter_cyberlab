@@ -1,0 +1,125 @@
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Tests of the fast hashes, the password cracking exercise and the access control matrix.
+ *
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {md4, md5, sha256, utf16le} from '../../amd/src/lib/hashes.js';
+import {HASH_TYPES, bruteForce, crack, parseEntries, parseMatrix, compareMatrix, variants} from '../../amd/src/lib/attacks.js';
+import {PRESETS, expand} from '../../amd/src/presets.js';
+import {describe as password} from '../../amd/src/modules/password_lab.js';
+
+const enc = new TextEncoder();
+const t = (key) => key;
+
+const run = async(id, override = {}) => {
+    const {config} = expand({schema: 'cyberlab-v1', module: PRESETS[id].module, preset: id});
+    const d = password(config.params);
+    const values = Object.fromEntries(d.fields.map((f) => [f.name, f.value]));
+    return d.compute({...values, ...override}, t);
+};
+
+test('MD5 and SHA-256 agree with Node on lengths around the block size', () => {
+    for (const length of [0, 1, 3, 55, 56, 57, 63, 64, 65, 119, 200]) {
+        const bytes = enc.encode('x'.repeat(length));
+        assert.equal(md5(bytes), createHash('md5').update(bytes).digest('hex'), `md5 ${length}`);
+        assert.equal(sha256(bytes), createHash('sha256').update(bytes).digest('hex'), `sha256 ${length}`);
+    }
+});
+
+test('MD4 and NTLM give the known values', () => {
+    assert.equal(md4(new Uint8Array(0)), '31d6cfe0d16ae931b73c59d7e0c089c0');
+    assert.equal(md4(enc.encode('abc')), 'a448017aaf21d8525fc10ae87aa6729d');
+    assert.equal(HASH_TYPES.ntlm.hash('password'), '8846f7eaee8fb117ad06bdd830b7586c');
+    assert.equal(utf16le('ab').length, 4);
+});
+
+test('brute force lists every candidate shortest first', () => {
+    assert.deepEqual(Array.from(bruteForce('ab', 2)), ['a', 'b', 'aa', 'ab', 'ba', 'bb']);
+    assert.equal(Array.from(bruteForce('0123456789', 3)).length, 10 + 100 + 1000);
+});
+
+test('rules make the usual variants and never the word itself', () => {
+    const v = variants('summer', {cap: true, digits: true, leet: false, bang: false});
+    assert.ok(v.includes('Summer24') && v.includes('summer2019') && !v.includes('summer'));
+    assert.ok(variants('password', {cap: false, digits: false, leet: true, bang: false}).includes('p455w0rd'));
+    assert.ok(variants('tiger', {cap: true, digits: true, leet: false, bang: true}).includes('Tiger2019!'));
+});
+
+test('the MD5 exercise: the dictionary breaks only the plain words, the rules and the brute force the rest', async() => {
+    const names = (r) => r.outputs.results.split('\n').filter((l) => !l.endsWith(': ?')).map((l) => l.split(':')[0]);
+    assert.deepEqual(names(await run('crack-md5')), ['alice']);
+    const rules = await run('crack-md5', {rule_cap: true, rule_digits: true, rule_bang: true});
+    assert.deepEqual(names(rules).sort(), ['alice', 'bob', 'dave']);
+    const brute = await run('crack-md5', {rule_cap: true, rule_digits: true, rule_bang: true, charset: 'digits', maxlen: '4'});
+    assert.deepEqual(names(brute).sort(), ['alice', 'bob', 'carol', 'dave']);
+    assert.equal(brute.status.key, 'crack_some');
+    assert.deepEqual(brute.status.a, {found: 4, total: 5});
+    assert.ok(brute.outputs.results.includes('erin: ?'));
+});
+
+test('the NTLM exercise breaks the weak accounts and keeps the service account', async() => {
+    const r = await run('crack-ntlm', {rule_cap: true, rule_digits: true, rule_leet: true});
+    assert.ok(r.outputs.results.includes('Administrator: Welcome1'));
+    assert.ok(r.outputs.results.includes('jsmith: p455w0rd'));
+    assert.ok(r.outputs.results.includes('helpdesk: qwerty'));
+    assert.ok(r.outputs.results.includes('svc_backup: ?'));
+});
+
+test('a salt multiplies the work by the number of users', () => {
+    const rows = [['alice', 'dragon', 'k9Zq'], ['bob', 'dragon', 'p2Xe'], ['carol', 'dragon', 'm7Lw']];
+    const salted = parseEntries(rows.map(([u, p, s]) => `${u}:${s}:${HASH_TYPES.sha256salt.hash(p, s)}`).join('\n'), true);
+    const plain = parseEntries(rows.map(([u, p]) => `${u}:${HASH_TYPES.md5.hash(p)}`).join('\n'), false);
+    const job = {dictionary: true, rules: {}, charset: '', maxLength: 1};
+    const [a, b] = [crack({...job, type: 'md5', entries: plain}), crack({...job, type: 'sha256salt', entries: salted})];
+    assert.equal(a.found.length, 3);
+    assert.equal(b.found.length, 3);
+    // Unsalted: one hash breaks all three at once. Salted: every user needs its own hash.
+    assert.equal(a.hashes, a.found[0].hashes);
+    assert.equal(b.hashes, 3 * a.hashes);
+});
+
+test('the cracking exercise refuses wrong input and stops at the limit', async() => {
+    assert.equal((await run('crack-md5', {hashes: 'alice'})).status.key, 'crack_bad');
+    assert.equal((await run('crack-salted', {hashes: 'alice:abc'})).status.key, 'crack_bad');
+    const limit = await run('crack-md5', {dictionary: false, charset: 'lowerdigits', maxlen: '8'});
+    assert.equal(limit.status.key, 'crack_limit');
+    assert.equal(limit.outputs.hashes, '1500000');
+});
+
+test('the access matrix: full rights are too much, the right rights are accepted', async() => {
+    const start = await run('access-matrix');
+    assert.deepEqual([start.status.key, start.status.a], ['access_excess', 22]);
+    const right = [
+        'teacher: grades=m, exams=m, site=r, mail=m', 'student: site=r, mail=m', 'secretary: grades=r, site=m, mail=m',
+        'admin: site=f, backup=f, mail=f', 'guest: site=r',
+    ].join('\n');
+    const ok = await run('access-matrix', {matrix: right});
+    assert.equal(ok.status.key, 'access_ok');
+    assert.ok(ok.outputs.acl.includes('grades: teacher=m, secretary=r'));
+    assert.ok(ok.outputs.caps.includes('guest: site=r'));
+    const less = await run('access-matrix', {matrix: right.replace('guest: site=r', 'guest: ')});
+    assert.deepEqual([less.status.key, less.status.a], ['access_missing', 1]);
+    assert.deepEqual(parseMatrix('hacker: site=r').error, 'hacker');
+    assert.deepEqual(parseMatrix('guest: site=x').error, 'site=x');
+    assert.deepEqual(compareMatrix(parseMatrix('guest: backup=m').matrix).excess, ['guest backup: m > -']);
+});

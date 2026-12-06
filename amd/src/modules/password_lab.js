@@ -14,7 +14,8 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Password laboratory: entropy, search time, salting and a rainbow table.
+ * Password laboratory: entropy, search time, salting and a rainbow table. Cracking stored hashes and the access control
+ * matrix are in attack_tools.
  *
  * @module     filter_cyberlab/modules/password_lab
  * @copyright  2026 Boban Blagojević
@@ -22,6 +23,8 @@
  */
 
 import {poolSize, entropyBits, crackSeconds, humanDuration, saltedHash, buildTable, COMMON_PASSWORDS} from '../lib/password';
+
+import {TOOLS as ATTACK_TOOLS} from './attack_tools';
 
 const RATES = [
     {value: '1000', label: 'rate_online'},
@@ -72,7 +75,7 @@ const rainbow = (p) => ({
     },
 });
 
-const TOOLS = {entropy, rainbow};
+const TOOLS = {entropy, rainbow, ...ATTACK_TOOLS};
 
 /**
  * Descriptor of the tool.

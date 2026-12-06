@@ -4,7 +4,7 @@ CyberLab turns an embedded exercise into a live cybersecurity laboratory in the 
 application security (attack and fix), log and phishing analysis, and CTF tasks. Everything runs in the browser over simulated
 objects: no vulnerable server is needed and nothing the student does can reach the real server.
 
-**Status: 0.3.0 alpha (phase 2).** Eleven modules and 48 ready exercises, all in the browser and tested in Node and in a real
+**Status: 0.3.0 alpha (phase 2).** Eleven modules and 52 ready exercises, all in the browser and tested in Node and in a real
 browser:
 
 - **crypto_classic:** Caesar (with all 25 shifts listed), Vigenere, frequency analysis with a letter chart, Playfair,
@@ -16,7 +16,7 @@ browser:
   reused keystream; MD5, SHA-1, SHA-256 and SHA-512 side by side and the check of a downloaded file; modular arithmetic
   with square and multiply and extended Euclid, the Ulam spiral; the man in the middle of Diffie-Hellman with and without
   signatures; small elliptic curves with ECDH and ECDSA; Base64.
-- **password_lab:** entropy and search time, salt and a rainbow table.
+- **password_lab:** entropy and search time, salt and a rainbow table; cracking stored MD5, NTLM and salted SHA-256 hashes with a dictionary, rules and brute force (with the number of hashes and the time on a graphics card); the access control matrix with least privilege, shown by resource (ACL) and by user (capabilities).
 - **appsec_sqli, appsec_xss, appsec_jwt, appsec_idor, appsec_cookies:** attack and fix. The student first exploits a simulated
   vulnerability (SQL injection, reflected and stored XSS, a weak JWT, IDOR, insecure cookies) and then edits the code or the
   policy until the attack is blocked.

@@ -23,6 +23,7 @@
 
 import {caesar, vigenere} from './lib/classic';
 import {affine, otpLetters} from './lib/ciphers';
+import {HASH_TYPES} from './lib/attacks';
 
 const FREQ_PLAIN = 'it was the best of times it was the worst of times it was the age of wisdom it was the age of foolishness ' +
     'it was the epoch of belief it was the epoch of incredulity';
@@ -37,6 +38,19 @@ const AFFINE_PLAIN = 'the meeting of the security club is in the computer room o
 
 /** Both messages of the exercise with a reused pad use this key. */
 const REUSED_PAD = 'QMXKTRVBZLPWNHAGDYCEJFUSOIKQ';
+
+/**
+ * The stored values of the cracking exercises: user:hash or user:salt:hash, one per line.
+ *
+ * @param {string} type key of HASH_TYPES
+ * @param {string[][]} rows [user, password, salt]
+ * @returns {string}
+ */
+const stored = (type, rows) => rows.map(([user, password, salt]) => HASH_TYPES[type].salted ?
+    `${user}:${salt}:${HASH_TYPES[type].hash(password, salt)}` : `${user}:${HASH_TYPES[type].hash(password)}`).join('\n');
+
+const ALL_RIGHTS = ['teacher', 'student', 'secretary', 'admin', 'guest']
+    .map((u) => `${u}: grades=f, exams=f, site=f, backup=f, mail=f`).join('\n');
 
 /**
  * Preset exercises. params feed the tool of the module; hintCount is the number of hint strings.
@@ -118,6 +132,16 @@ export const PRESETS = {
     'fake-wifi-cert': {module: 'phishing_lab', mode: 'analyse', hintCount: 3, params: {tool: 'cert'}},
     'totp': {module: 'phishing_lab', mode: 'calculate', hintCount: 3, params: {tool: 'totp'}},
     'salt-rainbow': {module: 'password_lab', mode: 'analyse', hintCount: 3, params: {tool: 'rainbow', password: 'dragon'}},
+    'crack-md5': {module: 'password_lab', mode: 'analyse', hintCount: 3, params: {tool: 'crack', type: 'md5', dictionary: true,
+        hashes: stored('md5', [['alice', 'dragon'], ['bob', 'Summer24'], ['carol', '4821'], ['dave', 'Tiger2019!'],
+            ['erin', 'xQ7!mZ#v2']])}},
+    'crack-ntlm': {module: 'password_lab', mode: 'analyse', hintCount: 3, params: {tool: 'crack', type: 'ntlm', dictionary: true,
+        hashes: stored('ntlm', [['Administrator', 'Welcome1'], ['jsmith', 'p455w0rd'], ['helpdesk', 'qwerty'],
+            ['svc_backup', 'Zk8#nQ4vL1']])}},
+    'crack-salted': {module: 'password_lab', mode: 'analyse', hintCount: 3, params: {tool: 'crack', type: 'sha256salt',
+        dictionary: true, hashes: stored('sha256salt', [['alice', 'dragon', 'k9Zq'], ['bob', 'dragon', 'p2Xe'],
+            ['carol', 'monkey', 'm7Lw']])}},
+    'access-matrix': {module: 'password_lab', mode: 'calculate', hintCount: 3, params: {tool: 'access', matrix: ALL_RIGHTS}},
 };
 
 /**
