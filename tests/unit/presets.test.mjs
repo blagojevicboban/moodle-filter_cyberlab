@@ -62,8 +62,8 @@ const run = async(id, override) => {
     return d.compute(values, (key) => key);
 };
 
-test('there are twenty-seven presets and each one validates', () => {
-    assert.equal(Object.keys(PRESETS).length, 27);
+test('there are thirty-four presets and each one validates', () => {
+    assert.equal(Object.keys(PRESETS).length, 34);
     for (const [id, p] of Object.entries(PRESETS)) {
         assert.deepEqual(validate({schema: 'cyberlab-v1', module: p.module, preset: id}), {ok: true, errors: []}, id);
     }
@@ -303,4 +303,44 @@ test('the decode preset peels Base64 and URL encoding and warns about the payloa
     assert.equal(auto.status.key, 'decode_attack');
     assert.equal((await run('decode-payload', {encoding: 'hex'})).status.key, 'decode_none');
     assert.equal((await run('decode-payload', {input: 'SGVsbG8=', encoding: 'base64'})).status.key, 'decode_ok');
+});
+
+test('the textbook Playfair, Hill and columnar presets give the known cipher texts', async() => {
+    assert.equal((await run('playfair')).outputs.result, 'BMODZBXDNABEKUDMUIXMMOUVIF');
+    assert.equal((await run('hill')).outputs.result, 'APADJTFTWLFJ');
+    assert.equal((await run('columnar')).outputs.result, 'EVLNACDTESEAROFODEECWIREE');
+    assert.equal((await run('playfair', {direction: 'decrypt', text: 'AAB'})).status.key, 'playfair_invalid');
+    assert.equal((await run('hill', {key: 'AAAA'})).status.key, 'hill_singular');
+    assert.equal((await run('hill', {key: 'ABC'})).status.key, 'hill_badkey');
+    assert.equal((await run('columnar', {key: 'A'})).status.key, 'transposition_shortkey');
+});
+
+test('double transposition shows the middle step', async() => {
+    const r = await run('double-columnar');
+    assert.equal(r.outputs.middle, 'EVLNACDTESEAROFODEECWIREE');
+    const back = await run('double-columnar', {direction: 'decrypt', text: r.outputs.result});
+    assert.equal(back.outputs.result, 'WEAREDISCOVEREDFLEEATONCE');
+});
+
+test('a crib in one message of the reused pad shows the other message', async() => {
+    assert.equal((await run('otp-reuse')).status.key, 'reuse_hint');
+    const r = await run('otp-reuse', {crib: 'the exam'});
+    assert.equal(r.outputs.drag.split('\n')[0].trim(), '1  SENDTHE');
+});
+
+test('the Vigenere analysis points to length 6 and the key CIPHER', async() => {
+    const r = await run('vigenere-break', {length: '6'});
+    const ic = r.outputs.ic.split('\n').map((line) => Number(line.trim().split(/\s+/)[1]));
+    assert.ok(ic[5] > 0.06 && ic[0] < 0.05, r.outputs.ic);
+    assert.match(r.outputs.kasiski, /kasiski_factors$/);
+    const classicModule = await run('vigenere-break', {length: '6', key: 'cipher'});
+    assert.ok(classicModule.outputs.result.startsWith('the security of the school network'));
+    assert.equal((await run('vigenere-break', {length: '0'})).status.key, 'break_length');
+    assert.equal((await run('vigenere-break', {text: 'short'})).status.key, 'break_short');
+});
+
+test('affine brute force ranks the right key first', async() => {
+    const r = await run('affine-brute');
+    assert.match(r.outputs.brute.split('\n')[0], /^a=7 b=3: the meeting of the security club/);
+    assert.equal((await run('affine-brute', {a: '2'})).status.key, 'affine_bad_a');
 });
