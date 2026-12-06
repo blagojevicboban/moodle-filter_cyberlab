@@ -184,7 +184,7 @@ const eksBlowfishSetup = (cost, salt16, key) => {
     return state;
 };
 
-// bcrypt's own base64 alphabet: not the same order as RFC 4648.
+// Bcrypt's own base64 alphabet: not the same order as RFC 4648.
 const B64 = './ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
 /**
@@ -248,7 +248,7 @@ export const bcryptDigest = (password, saltB64, cost) => {
     if (bytes.length > 72) {
         bytes = bytes.slice(0, 72);
     }
-    bytes.push(0); // the null terminator is part of the cyclic key stream, as in the original bcrypt
+    bytes.push(0); // The null terminator is part of the cyclic key stream, as in the original bcrypt
     const state = eksBlowfishSetup(cost, bcryptBase64Decode(saltB64, 16), Uint8Array.from(bytes));
     const cdata = CTEXT.slice();
     for (let round = 0; round < 64; round++) {

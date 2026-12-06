@@ -28,7 +28,7 @@ import {COMMON_PASSWORDS} from './password';
 /** Most hashes one run computes: the browser has to stay responsive. */
 export const MAX_HASHES = 1500000;
 
-/** bcrypt is deliberately slow: a run has to stay far below MAX_HASHES to keep the browser responsive. */
+/** Bcrypt is deliberately slow: a run has to stay far below MAX_HASHES to keep the browser responsive. */
 export const BCRYPT_COST = 4;
 const BCRYPT_MAX_HASHES = 1000;
 
