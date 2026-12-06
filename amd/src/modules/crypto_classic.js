@@ -14,7 +14,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Classic ciphers: Caesar, Vigenere and frequency analysis.
+ * Classic ciphers: Caesar, Vigenere and frequency analysis; the other tools are in classic_tools.
  *
  * @module     filter_cyberlab/modules/crypto_classic
  * @copyright  2026 Boban Blagojević
@@ -22,6 +22,7 @@
  */
 
 import {caesar, caesarBruteForce, vigenere, letterFrequencies, guessCaesarShift, ENGLISH_FREQ} from '../lib/classic';
+import {TOOLS} from './classic_tools';
 
 const DIRECTIONS = [{value: 'encrypt', label: 'dir_encrypt'}, {value: 'decrypt', label: 'dir_decrypt'}];
 
@@ -32,6 +33,9 @@ const DIRECTIONS = [{value: 'encrypt', label: 'dir_encrypt'}, {value: 'decrypt',
  * @returns {Object}
  */
 export const describe = (p) => {
+    if (TOOLS[p.tool]) {
+        return TOOLS[p.tool](p);
+    }
     const text = {name: 'text', label: 'label_text', type: 'textarea', value: p.text || ''};
     const direction = {name: 'direction', label: 'label_direction', type: 'select', options: DIRECTIONS,
         value: p.direction === 'decrypt' ? 'decrypt' : 'encrypt'};

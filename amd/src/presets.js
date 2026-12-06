@@ -21,10 +21,22 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {caesar} from './lib/classic';
+import {caesar, vigenere} from './lib/classic';
+import {affine, otpLetters} from './lib/ciphers';
 
 const FREQ_PLAIN = 'it was the best of times it was the worst of times it was the age of wisdom it was the age of foolishness ' +
     'it was the epoch of belief it was the epoch of incredulity';
+
+const BREAK_PLAIN = 'the security of the school network does not depend on a secret method but on a secret key the attacker ' +
+    'knows the method and reads every message on the network if the key is short and repeats along the text the same ' +
+    'letters of the message are sometimes encrypted in the same way and the repeated groups show the length of the ' +
+    'key after that every column of the text is only a shift cipher and the letter frequencies of the language give ' +
+    'the key letter by letter so a short repeated key does not protect the message of the school';
+
+const AFFINE_PLAIN = 'the meeting of the security club is in the computer room on the second floor after the last lesson';
+
+/** Both messages of the exercise with a reused pad use this key. */
+const REUSED_PAD = 'QMXKTRVBZLPWNHAGDYCEJFUSOIKQ';
 
 /**
  * Preset exercises. params feed the tool of the module; hintCount is the number of hint strings.
@@ -36,6 +48,21 @@ export const PRESETS = {
         tool: 'vigenere', direction: 'encrypt', key: 'LEMON', text: 'Attack at dawn'}},
     'frequency': {module: 'crypto_classic', mode: 'analyse', hintCount: 3, params: {
         tool: 'frequency', text: caesar(FREQ_PLAIN, 4)}},
+    'playfair': {module: 'crypto_classic', mode: 'calculate', hintCount: 3, params: {
+        tool: 'playfair', direction: 'encrypt', key: 'playfair example', text: 'Hide the gold in the tree stump'}},
+    'hill': {module: 'crypto_classic', mode: 'calculate', hintCount: 3, params: {
+        tool: 'hill', direction: 'encrypt', key: 'HILL', text: 'short example'}},
+    'columnar': {module: 'crypto_classic', mode: 'calculate', hintCount: 3, params: {
+        tool: 'columnar', direction: 'encrypt', key: 'ZEBRAS', text: 'We are discovered, flee at once'}},
+    'double-columnar': {module: 'crypto_classic', mode: 'calculate', hintCount: 2, params: {
+        tool: 'double_columnar', direction: 'encrypt', key: 'ZEBRAS', key2: 'STRIPE', text: 'We are discovered, flee at once'}},
+    'otp-reuse': {module: 'crypto_classic', mode: 'analyse', hintCount: 3, params: {
+        tool: 'otp_reuse', c1: otpLetters('The exam is moved to Friday', REUSED_PAD).text,
+        c2: otpLetters('Send the answers before noon', REUSED_PAD).text, crib: ''}},
+    'vigenere-break': {module: 'crypto_classic', mode: 'analyse', hintCount: 3, params: {
+        tool: 'vigenere_break', language: 'en', length: 1, key: '', text: vigenere(BREAK_PLAIN, 'CIPHER')}},
+    'affine-brute': {module: 'crypto_classic', mode: 'analyse', hintCount: 2, params: {
+        tool: 'affine', direction: 'decrypt', a: 1, b: 0, language: 'en', text: affine(AFFINE_PLAIN, 7, 3)}},
     'avalanche': {module: 'crypto_modern', mode: 'analyse', hintCount: 2, params: {
         tool: 'avalanche', a: 'Pay Alice 10 euros', b: 'Pay Alice 11 euros'}},
     'hmac': {module: 'crypto_modern', mode: 'analyse', hintCount: 2, params: {

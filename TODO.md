@@ -8,7 +8,7 @@ Izvor (2026-12-04): nastavni plan i program za profil elektrotehničar informaci
 **Zaštita informacionih sistema, IV razred** (31 T + 62 V/UKR, šest tema) i iz **Veb programiranja, III razred**
 „prevencija XSS i CSRF napada“.
 
-Stanje: `filter_cyberlab` 0.3.0 (11 modula, 27 preseta), `tiny_cyberlab` 0.2.0, `qtype_cyberlab` 0.2.0, sva tri čista.
+Stanje: `filter_cyberlab` 0.3.0 (11 modula, 34 preseta), `tiny_cyberlab` 0.2.0, `qtype_cyberlab` 0.2.0, sva tri čista.
 
 Princip ostaje: sve radi u pregledaču nad simuliranim objektima, ništa ne dira pravu mrežu ni server, očekivana
 vrednost (flag) se izvodi na serveru. Plan veliki deo vežbi radi u Kali Linux-u i Windows VM-ovima (responder, John the
@@ -37,22 +37,14 @@ Stavke označene **[dizajn]** traže odobrenje maintainera pre koda.
 
 Procena: **S** do 2 dana, **M** 3–5 dana, **L** više od nedelju dana.
 
-### C1: Klasična kriptografija do kraja (`0.4.0`, M)
+### C1: Klasična kriptografija do kraja (`0.4.0`, S) **[dizajn]**
 
-Plan za vežbe izričito traži Cezar, Plejfer, transpozicije i Vižnerovu kriptoanalizu, „učenici rade u paru: jedan
-šifruje sa svojim ključem, drugi dešifruje“.
+Alati i preseti (`playfair`, `hill`, `columnar`, `double-columnar`, `otp-reuse`, `vigenere-break`, `affine-brute`,
+uz Atbash kao alat bez preseta) su urađeni. Ostaje:
 
-- **`crypto_classic` alati**: `playfair` (tabela 5×5 iz ključa, parovi slova, pravila reda/kolone/pravougaonika
-  prikazana korak po korak), `hill` (matrica 2×2 mod 26, provera invertibilnosti), `columnar` (transpozicija kolona,
-  redosled iz ključa) i `double_columnar`, `otp` (XOR ili mod 26, upozorenje kad se ključ ponovi), `atbash` i `affine`
-  kao kratke dodatne.
-- **Kriptoanaliza Vižnera**: Kasiski (ponavljanja i razmaci, NZD), indeks koincidencije po dužini ključa, zatim
-  frekvencijska analiza po koloni; učenik bira dužinu i slova ključa, alat pokazuje rezultat. Engleski i srpski
-  (latinica bez dijakritika, i tabela frekvencija za srpski).
 - **Režim „par“**: učenik A dobija lični ključ i poruku, šifrat prosleđuje učeniku B (kod iz poruke), B dešifruje;
   qtype korak `flag` prihvata poruku. **[dizajn]**: da li je potreban server-side par (dva učenika u istom pokušaju) ili
   je dovoljan „lažni par“ koji generiše server.
-- **Preseti**: `playfair`, `hill`, `columnar`, `double-columnar`, `otp-reuse`, `vigenere-break`, `affine-brute`.
 
 ### C2: Moderna kriptografija (`0.5.0`, L)
 
