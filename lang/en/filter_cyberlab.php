@@ -600,7 +600,7 @@ $string['preset_rc4_title'] = 'RC4 stream cipher';
 $string['preset_responder_netntlmv2_hint1'] = 'The capture is not the password hash: it proves the client knew it. The cracker repeats the computation for each guess and compares the proof.';
 $string['preset_responder_netntlmv2_hint2'] = 'Every user needs a fresh computation, because the server challenge and the blob differ per capture, like a salt.';
 $string['preset_responder_netntlmv2_hint3'] = 'The defence is not a stronger password only: turn LLMNR and NBT-NS off and require SMB signing, so there is nothing to poison.';
-$string['preset_responder_netntlmv2_task'] = 'Someone in the office mistyped a share name, DNS did not know it, and Windows asked the whole network by LLMNR. The attacker's Responder answered "that is me" and every client sent its NTLMv2 response to it. The log below holds the captured exchanges (user::DOMAIN:challenge:NTProofStr:blob). Crack them offline and decide which accounts to reset.';
+$string['preset_responder_netntlmv2_task'] = 'Someone in the office mistyped a share name, DNS did not know it, and Windows asked the whole network by LLMNR. The Responder tool of the attacker answered "that is me" and every client sent its NTLMv2 response to it. The log below holds the captured exchanges (user::DOMAIN:challenge:NTProofStr:blob). Crack them offline and decide which accounts to reset.';
 $string['preset_responder_netntlmv2_title'] = 'Responder: NetNTLMv2 hashes from a LLMNR poisoning';
 $string['preset_rsa_hint1'] = 'n = p × q and φ(n) = (p - 1)(q - 1).';
 $string['preset_rsa_hint2'] = 'd is the number with e × d leaving remainder 1 when divided by φ(n).';
