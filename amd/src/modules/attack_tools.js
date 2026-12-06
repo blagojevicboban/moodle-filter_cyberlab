@@ -21,8 +21,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {HASH_TYPES, MAX_HASHES, parseEntries, parseCaptures, crack, parseMatrix, compareMatrix, views, ACCESS}
-    from '../lib/attacks';
+import {HASH_TYPES, MAX_HASHES, parseEntries, parseCaptures, crack, mfaVerdicts, MFA_METHODS, parseMatrix, compareMatrix,
+    views, ACCESS} from '../lib/attacks';
 import {humanDuration} from '../lib/password';
 import {textField, selectField, checkField, numberField, output, failed} from './fields';
 
@@ -73,6 +73,19 @@ const crackTool = (p) => ({
     },
 });
 
+const mfaTool = (p) => ({
+    fields: [selectField(p, 'method', 'label_mfa_method', MFA_METHODS.map((m) => [m, 'mfa_' + m]))],
+    outputs: [output('results', 'label_mfa_results')],
+    keys: ['mfa_all', 'mfa_some', 'mfa_resists', 'mfa_falls', 'mfa_attack_phish', 'mfa_attack_simswap', 'mfa_attack_fatigue',
+        'mfa_attack_malware'],
+    compute: (v, t) => {
+        const rows = mfaVerdicts(v.method) || mfaVerdicts(MFA_METHODS[0]);
+        const falls = rows.filter((r) => !r.resists).length;
+        const results = rows.map((r) => `${t('mfa_attack_' + r.attack)}: ${t(r.resists ? 'mfa_resists' : 'mfa_falls')}`).join('\n');
+        return {outputs: {results}, status: falls === 0 ? {key: 'mfa_all', ok: true} : {key: 'mfa_some', a: falls, ok: false}};
+    },
+});
+
 const accessTool = (p) => ({
     fields: [textField(p, 'matrix', 'label_rights')],
     outputs: [output('acl', 'label_acl'), output('caps', 'label_capabilities'), output('excess', 'label_excess'),
@@ -98,4 +111,4 @@ const accessTool = (p) => ({
 export const NAMES = ACCESS;
 
 /** The tools, by the tool name of the scenario. */
-export const TOOLS = {crack: crackTool, access: accessTool};
+export const TOOLS = {crack: crackTool, access: accessTool, mfa: mfaTool};

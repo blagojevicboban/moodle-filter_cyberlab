@@ -169,3 +169,12 @@ test('the Responder exercise cracks the weak captures and leaves the strong one'
     assert.ok(rules.outputs.results.includes('jmilic: Summer2024'));
     assert.equal(rules.status.key, 'crack_some');
 });
+
+test('the two-factor exercise: only the security key withstands every attack, push gives way to fatigue', async() => {
+    const push = await run('mfa-push');
+    assert.equal(push.status.key, 'mfa_some');
+    assert.equal(push.status.a, 3);
+    assert.ok(push.outputs.results.includes('mfa_attack_fatigue: mfa_falls'));
+    assert.equal((await run('mfa-push', {method: 'fido'})).status.key, 'mfa_all');
+    assert.equal((await run('mfa-push', {method: 'pushnum'})).status.a, 2);
+});

@@ -327,3 +327,26 @@ export const views = (matrix) => ({
     capabilities: ACCESS.users.map((u) => `${u}: ` + (ACCESS.resources.filter((r) => matrix[u][r] !== '-')
         .map((r) => `${r}=${matrix[u][r]}`).join(', ') || '-')).join('\n'),
 });
+
+/** Second factors and the attacks of the AAA exercise. */
+export const MFA_METHODS = ['none', 'sms', 'totp', 'push', 'pushnum', 'fido'];
+export const MFA_ATTACKS = ['phish', 'simswap', 'fatigue', 'malware'];
+
+/** Which attacks each method withstands (true), in the order of MFA_ATTACKS. */
+const MFA_RESISTS = {
+    none: [false, false, false, false],
+    sms: [false, false, true, false],
+    totp: [false, true, true, false],
+    push: [false, true, false, false],
+    pushnum: [false, true, true, false],
+    fido: [true, true, true, true],
+};
+
+/**
+ * How a second factor stands against each attack.
+ *
+ * @param {string} method key of MFA_METHODS
+ * @returns {{attack: string, resists: boolean}[]|null} null for an unknown method
+ */
+export const mfaVerdicts = (method) => (MFA_RESISTS[method] ?
+    MFA_ATTACKS.map((attack, i) => ({attack, resists: MFA_RESISTS[method][i]})) : null);

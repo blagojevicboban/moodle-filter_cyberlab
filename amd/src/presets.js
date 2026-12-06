@@ -150,6 +150,7 @@ export const PRESETS = {
             ['pjovanovic', 'qwerty', '8877665544332211', '0101000000000000d8c2e4f0b4f1d701ff00ee11dd22cc330000000002000800'],
             ['svc_sql', 'Xw9#rT5!kQ2mLp', '0f1e2d3c4b5a6978', '0101000000000000e5f6a7b8b4f1d701123456789abcdef00000000002000800']]
             .map(([user, password, challenge, blob]) => captureLine(user, 'FIRMA', password, challenge, blob)).join('\n')}},
+    'mfa-push': {module: 'password_lab', mode: 'analyse', hintCount: 3, params: {tool: 'mfa', method: 'push'}},
     'access-matrix': {module: 'password_lab', mode: 'calculate', hintCount: 3, params: {tool: 'access', matrix: ALL_RIGHTS}},
 };
 

@@ -80,7 +80,7 @@ preuzetog fajla, male eliptičke krive (tačke, ECDH, ECDSA) i Base64; 14 preset
 
 ### C5: Napadi na lozinke i kontrola pristupa (`0.6.0`, M)
 
-Urađeno u `filter_cyberlab`: alat `crack` (MD5, NTLM, NetNTLMv2, soljeni SHA-256 i bcrypt sa školskim cost-om 4, sopstvena implementacija; rečnik, pravila, gruba sila, broj heševa i procena na grafičkoj kartici) i alat `access` (matrica kontrole pristupa, prikaz kao ACL i kao lista prava, provera najmanjih privilegija); 6 preseta (`crack-md5`, `crack-ntlm`, `crack-salted`, `crack-bcrypt`, `responder-netntlmv2`, `access-matrix`), 54 ukupno; NetNTLMv2 zapisi Responder-a (LLMNR/NBT-NS) se razbijaju istim alatom. Ostaje: AAA i 2FA (push) kao kratka analiza i qtype deo (lična lista korisnika sa heševima iz `generator.php`, korak `matrix`).
+Urađeno u `filter_cyberlab`: alat `crack` (MD5, NTLM, NetNTLMv2, soljeni SHA-256 i bcrypt sa školskim cost-om 4, sopstvena implementacija; rečnik, pravila, gruba sila, broj heševa i procena na grafičkoj kartici) i alat `access` (matrica kontrole pristupa, prikaz kao ACL i kao lista prava, provera najmanjih privilegija); 6 preseta (`crack-md5`, `crack-ntlm`, `crack-salted`, `crack-bcrypt`, `responder-netntlmv2`, `mfa-push`, `access-matrix`), 55 ukupno; NetNTLMv2 zapisi Responder-a (LLMNR/NBT-NS) se razbijaju istim alatom. AAA i 2FA: alat `mfa` (SMS, TOTP, push, push sa poklapanjem broja i sigurnosni ključ prema četiri napada). Ostaje: qtype deo (lična lista korisnika sa heševima iz `generator.php`, korak `matrix`).
 
 - **Napad rečnikom i grubom silom** (`password_lab` alat `crack`): server za učenika generiše listu korisnika sa
   heševima (nesoljeni MD5/NTLM, soljeni SHA-256, bcrypt sa malim cost-om); učenik bira rečnik (priloženi mali), pravila
