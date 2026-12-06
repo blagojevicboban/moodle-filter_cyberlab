@@ -14,7 +14,8 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Modern cryptography: hash avalanche, HMAC, Diffie-Hellman, small-number RSA and signatures.
+ * Modern cryptography: hash avalanche, HMAC, Diffie-Hellman, small-number RSA and signatures; AES, stream ciphers,
+ * hashes, modular arithmetic and elliptic curves are in aes_tools, stream_tools and number_tools.
  *
  * @module     filter_cyberlab/modules/crypto_modern
  * @copyright  2026 Boban Blagojević
@@ -24,6 +25,9 @@
 import {
     sha256Hex, hmacSha256Hex, differingBits, rsaKey, rsaApply, dhPublic, dhShared, isPrime, MAX_TEACHING_PRIME,
 } from '../lib/modern';
+import {TOOLS as AES_TOOLS} from './aes_tools';
+import {TOOLS as STREAM_TOOLS} from './stream_tools';
+import {TOOLS as NUMBER_TOOLS} from './number_tools';
 
 /**
  * Parse a non-negative whole number.
@@ -147,7 +151,7 @@ const signature = (p) => ({
     },
 });
 
-const TOOLS = {avalanche, hmac, dh, rsa, signature};
+const TOOLS = {avalanche, hmac, dh, rsa, signature, ...AES_TOOLS, ...STREAM_TOOLS, ...NUMBER_TOOLS};
 
 /**
  * Descriptor of the tool.

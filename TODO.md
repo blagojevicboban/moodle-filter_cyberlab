@@ -8,7 +8,7 @@ Izvor (2026-12-04): nastavni plan i program za profil elektrotehničar informaci
 **Zaštita informacionih sistema, IV razred** (31 T + 62 V/UKR, šest tema) i iz **Veb programiranja, III razred**
 „prevencija XSS i CSRF napada“.
 
-Stanje: `filter_cyberlab` 0.3.0 (11 modula, 34 preseta), `tiny_cyberlab` 0.2.0, `qtype_cyberlab` 0.2.0, sva tri čista.
+Stanje: `filter_cyberlab` 0.3.0 (11 modula, 48 preseta), `tiny_cyberlab` 0.2.0, `qtype_cyberlab` 0.2.0, sva tri čista.
 
 Princip ostaje: sve radi u pregledaču nad simuliranim objektima, ništa ne dira pravu mrežu ni server, očekivana
 vrednost (flag) se izvodi na serveru. Plan veliki deo vežbi radi u Kali Linux-u i Windows VM-ovima (responder, John the
@@ -48,22 +48,14 @@ uz Atbash kao alat bez preseta) su urađeni. Ostaje:
 
 ### C2: Moderna kriptografija (`0.5.0`, L)
 
-- **AES vizuelno**: jedna runda korak po korak (SubBytes, ShiftRows, MixColumns, AddRoundKey) nad 4×4 stanjem;
-  šifrovanje teksta sa izborom ključa 128/192/256, **režimi ECB i CBC** sa slikom (ECB „pingvin“: blokovi se vide),
-  **PKCS#7 padding**, veličina šifrata i vreme. WebCrypto za stvarno šifrovanje, sopstvena implementacija samo za
-  prikaz runde (testirana prema NIST vektorima).
-- **Sekvencijalne šifre**: XOR sa keystream-om, napad na **ponovljen ključ** (dva šifrata XOR-ovana daju XOR otvorenih
-  tekstova), RC4 igračka (KSA/PRGA prikaz), pomen A5/1.
-- **Modularna aritmetika i prosti brojevi**: kalkulator `a^b mod n`, Euklid i prošireni Euklid (inverz), test
-  prostosti, Ulamova spirala; uz RSA preset kao priprema (plan ima posebnu vežbu).
-- **MITM na Diffie-Hellman**: tri strane (Alisa, Bob, Mallory), Mallory menja javne vrednosti, dve deljene tajne;
-  zatim popravka potpisanim javnim vrednostima. Plan: „demonstrirati problem i zašto do njega dolazi“.
-- **Heš**: MD5, SHA-1, SHA-256, SHA-512 jedan pored drugog; „proveri preuzeti fajl“ (učenik ubaci fajl, uporedi sa
-  objavljenim hešom; drugi fajl sa jednim izmenjenim bajtom); pomen kolizija MD5.
-- **Eliptičke krive**: mala kriva nad F_p (npr. p = 97), sabiranje tačaka grafički, skalarno množenje, ECDH i ECDSA sa
-  malim brojevima; veza sa bitkoinom samo u tekstu.
-- **Base64** kao poseban alat u `crypto_modern` (danas je u dekoderu payload-a): kodiranje RSA šifrata za prenos.
-- **qtype**: novi `calc` id-jevi (AES runda, `ecdh` tačka, `mitm` tajne), lični parametri iz `generator.php`.
+Urađeno u `filter_cyberlab`: AES runda po rundu i ECB/CBC sa dopunom i slikom (sopstvena implementacija, jer WebCrypto
+nema ECB i ne pokazuje runde; proverena prema FIPS 197, `aes-128/192/256-ecb/cbc` iz Node-a), RC4 i ponovljen tok ključa,
+modularna aritmetika, Ulamova spirala, MITM na Diffie-Hellman (sa potpisom), MD5/SHA-1/SHA-256/SHA-512, provera
+preuzetog fajla, male eliptičke krive (tačke, ECDH, ECDSA) i Base64; 14 preseta (48 ukupno). Ostaje:
+
+- **qtype**: novi `calc` id-jevi (AES runda, `ecdh` tačka, `mitm` tajne) i lični parametri iz `generator.php`
+  (ključ, tekst i brojevi po učeniku; očekivana vrednost se izvodi na serveru).
+- **ECB pingvin sa slikom učenika**: ovde je ugrađena slika, otpremanje slike nije urađeno.
 
 ### C3: Steganografija (`0.5.0`, M)
 

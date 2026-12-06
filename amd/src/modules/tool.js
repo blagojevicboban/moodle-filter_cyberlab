@@ -27,6 +27,9 @@ import {getStrings} from 'core/str';
 const component = 'filter_cyberlab';
 let counter = 0;
 
+/** Largest file a file field reads, in bytes. */
+const MAX_FILE = 5 * 1024 * 1024;
+
 /**
  * Fill {$a} and {$a->name} in a language string loaded without parameters.
  *
@@ -54,9 +57,11 @@ const initialValue = (field, strings) => {
  * Mount a tool.
  *
  * A descriptor has:
- * - fields: [{name, label, type: text|number|textarea|select|checkbox, value, valueKey, options: [{value, label}], readonly}]
+ * - fields: [{name, label, type: text|number|textarea|select|checkbox|file, value, valueKey, options: [{value, label}], readonly}]
+ *   where a file field gives compute() the bytes of the chosen file (Uint8Array, at most 5 MB) or null;
  *   where label, valueKey and option labels are language string keys;
- * - outputs: [{name, label}] (label is a language string key);
+ * - outputs: [{name, label, picture}] (label is a language string key); the value of a picture output is
+ *   {width, height, pixels, palette}: pixels are grey values, or indexes into palette ([[r, g, b], ...]) when there is one;
  * - keys: further language string keys that compute() uses;
  * - chart: true to show the frequency chart;
  * - compute(values, t): returns {outputs: {name: text}, status: {key, a, ok}, chart: {text: [26], english: [26]}}
@@ -99,10 +104,12 @@ export const mount = async(root, descriptor) => {
             isselect: f.type === 'select',
             ischeckbox: f.type === 'checkbox',
             isnumber: f.type === 'number',
+            isfile: f.type === 'file',
             istext: f.type === 'text',
             options: (f.options || []).map((o) => ({value: o.value, label: strings[o.label], selected: o.value === f.value})),
         })),
-        outputs: descriptor.outputs.map((o) => ({id: `${uid}-${o.name}`, region: o.name, label: strings[o.label]})),
+        outputs: descriptor.outputs.map((o) => ({id: `${uid}-${o.name}`, region: o.name, label: strings[o.label],
+            ispicture: !!o.picture, istext: !o.picture})),
         haschart: !!descriptor.chart,
         chartcipher: strings.chart_text || '',
         chartenglish: strings.chart_english || '',
@@ -111,8 +118,12 @@ export const mount = async(root, descriptor) => {
     Templates.replaceNodeContents(root, html, js);
 
     const region = (name) => root.querySelector(`[data-region="${name}"]`);
+    const files = {};
     const readValues = () => Object.fromEntries(descriptor.fields.map((f) => {
         const el = region(f.name);
+        if (f.type === 'file') {
+            return [f.name, files[f.name] || null];
+        }
         return [f.name, f.type === 'checkbox' ? el.checked : el.value];
     }));
 
@@ -129,7 +140,12 @@ export const mount = async(root, descriptor) => {
             return;
         }
         descriptor.outputs.forEach((o) => {
-            region(o.name).textContent = (result.outputs && result.outputs[o.name]) || '';
+            const value = result.outputs && result.outputs[o.name];
+            if (o.picture) {
+                drawPicture(region(o.name), value);
+            } else {
+                region(o.name).textContent = value || '';
+            }
         });
         const status = region('status');
         status.textContent = result.status ? t(result.status.key, result.status.a) : '';
@@ -140,6 +156,14 @@ export const mount = async(root, descriptor) => {
         }
     };
     descriptor.fields.forEach((f) => {
+        if (f.type === 'file') {
+            region(f.name).addEventListener('change', async(e) => {
+                const file = e.target.files[0];
+                files[f.name] = file && file.size <= MAX_FILE ? new Uint8Array(await file.arrayBuffer()) : null;
+                update();
+            });
+            return;
+        }
         region(f.name).addEventListener(f.type === 'select' || f.type === 'checkbox' ? 'change' : 'input', update);
     });
     await update();
@@ -169,4 +193,29 @@ const drawChart = (el, chart) => {
         col.appendChild(label);
         el.appendChild(col);
     }
+};
+
+/**
+ * Draw a picture output on its canvas.
+ *
+ * @param {HTMLCanvasElement} canvas
+ * @param {{width: number, height: number, pixels: ArrayLike<number>, palette: (number[][]|undefined)}|undefined} picture
+ */
+const drawPicture = (canvas, picture) => {
+    if (!picture) {
+        canvas.width = 1;
+        canvas.height = 1;
+        canvas.getContext('2d').clearRect(0, 0, 1, 1);
+        return;
+    }
+    canvas.width = picture.width;
+    canvas.height = picture.height;
+    const context = canvas.getContext('2d');
+    const image = context.createImageData(picture.width, picture.height);
+    for (let i = 0; i < picture.pixels.length; i++) {
+        const grey = picture.pixels[i];
+        const [r, g, b] = picture.palette ? picture.palette[grey] : [grey, grey, grey];
+        image.data.set([r, g, b, 255], 4 * i);
+    }
+    context.putImageData(image, 0, 0);
 };
