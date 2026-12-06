@@ -105,11 +105,23 @@ html.cyberlab-noscroll body {
     background-color: var(--bs-body-bg, #fff);
 }
 
-.cyberlab-workspace .cyberlab-fullscreen-button {
+.cyberlab-workspace .cyberlab-fullscreen-button,
+.cyberlab-workspace .cyberlab-theme-button {
     float: right;
     margin-left: 0.5rem;
 }
 
 .cyberlab-workspace.cyberlab-fullscreen .cyberlab-output {
     max-height: none;
+}
+
+/* Colour themes (filter_cyberlab/theme): dark and high contrast turn the colours of the workspace round. */
+.cyberlab-workspace[data-labtheme="vs-dark"] {
+    background-color: #fff;
+    filter: invert(0.92) hue-rotate(180deg);
+}
+
+.cyberlab-workspace[data-labtheme="hc-black"] {
+    background-color: #fff;
+    filter: invert(1) hue-rotate(180deg) contrast(1.5);
 }
