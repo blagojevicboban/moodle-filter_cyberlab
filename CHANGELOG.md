@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.0 (2026120600), 2026-12-06
+
+- C1–C9 curriculum completion (73 presets, 48 AMD modules, all strings in en, sr_lt, sr_cr):
+  - C2: ECB penguin now supports uploading a student picture locally in the browser (scaled to 96×96 greyscale).
+  - C3: Steganography tools (LSB in pictures, SNOW white space).
+  - C4 (PKI): Pure-JS ASN.1/DER X.509 certificate inspector (PEM/DER, chain, CRL, formats), GnuPG key exchange simulation, and Let's Encrypt ACME HTTP-01 flow.
+  - C5: Password cracking (MD5, NTLM, NetNTLMv2/Responder, salted SHA-256, bcrypt), access control matrix, and 2FA analysis.
+  - C6 (Wireless & TLS): WEP repeated-IV crib dragging, WPA2 4-way handshake dictionary attack, and TLS 1.3 handshake with certificate verification.
+  - C7 (Web & OS): CSRF attack and fix, web server hardening, Linux privilege escalation audit, malware classification & IOCs, ransomware 3-2-1 backups, and OAuth 2.0 + PKCE.
+  - C8 (Intro): Attack lifecycle phase mapping and National CERT incident report.
+  - C9: Ordered `CURRICULUM_ZIS4` preset list following the 2024 curriculum "Zaštita IS IV".
+
 ## 0.3.0 (2026120303), 2026-12-03
 
 - Phase 2: application security, forensics and phishing. 27 ready exercises, 11 modules.

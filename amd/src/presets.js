@@ -155,7 +155,41 @@ export const PRESETS = {
     'stego-extract': {module: 'forensics_logs', mode: 'analyse', hintCount: 3, params: {tool: 'stego_extract'}},
     'stego-snow': {module: 'forensics_logs', mode: 'analyse', hintCount: 3, params: {tool: 'stego_snow'}},
     'access-matrix': {module: 'password_lab', mode: 'calculate', hintCount: 3, params: {tool: 'access', matrix: ALL_RIGHTS}},
+    'x509-inspect': {module: 'crypto_modern', mode: 'analyse', hintCount: 3, params: {
+        tool: 'x509', sample: 'valid', host: 'portal.school.example'}},
+    'x509-revoked': {module: 'crypto_modern', mode: 'analyse', hintCount: 3, params: {
+        tool: 'x509', sample: 'revoked', host: 'portal.school.example'}},
+    'gpg-pair': {module: 'crypto_modern', mode: 'calculate', hintCount: 2, params: {tool: 'gpg', action: 'sign'}},
+    'acme-flow': {module: 'crypto_modern', mode: 'calculate', hintCount: 2, params: {
+        tool: 'acme', domain: 'portal.school.example'}},
+    'wep-iv-reuse': {module: 'crypto_modern', mode: 'analyse', hintCount: 3, params: {tool: 'wep'}},
+    'wpa2-handshake': {module: 'crypto_modern', mode: 'analyse', hintCount: 3, params: {tool: 'wpa2'}},
+    'tls-handshake': {module: 'crypto_modern', mode: 'analyse', hintCount: 3, params: {
+        tool: 'tls', cert: 'fake', host: 'portal.school.example'}},
+    'csrf': {module: 'forensics_logs', mode: 'attack_and_fix', hintCount: 3, params: {tool: 'csrf'}},
+    'webserver-harden': {module: 'forensics_logs', mode: 'attack_and_fix', hintCount: 3, params: {tool: 'webserver'}},
+    'privesc': {module: 'forensics_logs', mode: 'analyse', hintCount: 3, params: {tool: 'privesc'}},
+    'malware-classify': {module: 'forensics_logs', mode: 'analyse', hintCount: 3, params: {tool: 'malware'}},
+    'backup-321': {module: 'forensics_logs', mode: 'attack_and_fix', hintCount: 3, params: {tool: 'backup'}},
+    'oauth-pkce': {module: 'forensics_logs', mode: 'attack_and_fix', hintCount: 3, params: {tool: 'oauth'}},
+    'attack-phases': {module: 'forensics_logs', mode: 'analyse', hintCount: 2, params: {tool: 'attack_phases'}},
+    'cert-report': {module: 'forensics_logs', mode: 'analyse', hintCount: 2, params: {tool: 'cert_report'}},
 };
+
+/**
+ * Ordered list of presets following the 2024 curriculum "Information System Security IV" (Zaštita IS IV).
+ */
+export const CURRICULUM_ZIS4 = [
+    'attack-phases', 'cert-report',
+    'stego-lsb', 'stego-extract', 'stego-snow',
+    'caesar-brute', 'playfair', 'columnar', 'double-columnar', 'vigenere-break',
+    'aes-round', 'aes-modes', 'aes-penguin', 'modmath', 'rsa', 'dh', 'dh-mitm', 'hash-compare', 'ecdsa',
+    'x509-inspect', 'x509-revoked', 'gpg-pair', 'acme-flow',
+    'password-entropy', 'crack-md5', 'crack-ntlm', 'responder-netntlmv2', 'access-matrix', 'mfa-push',
+    'port-scan', 'wep-iv-reuse', 'wpa2-handshake', 'tls-handshake',
+    'malware-classify', 'phishing-email', 'backup-321', 'privesc',
+    'sqli-login', 'xss-reflected', 'csrf', 'webserver-harden', 'oauth-pkce',
+];
 
 /**
  * Expand a scenario that names a preset: the preset supplies module, mode and params, the scenario may override them.

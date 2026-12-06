@@ -35,7 +35,10 @@ export const MODULES = [
 export const MODES = ['attack_and_fix', 'analyse', 'ctf', 'calculate'];
 
 /** Step types of a grading definition. */
-export const STEP_TYPES = ['flag', 'dynamic_flag', 'forensics_select', 'code_fix_pattern', 'crypto_calc', 'password_policy'];
+export const STEP_TYPES = [
+    'flag', 'dynamic_flag', 'forensics_select', 'code_fix_pattern',
+    'crypto_calc', 'password_policy', 'hash_crack', 'matrix', 'order',
+];
 
 /** Largest serialized scenario in bytes. */
 export const MAX_BYTES = 256 * 1024;

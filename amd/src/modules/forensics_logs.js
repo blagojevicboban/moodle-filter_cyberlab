@@ -23,6 +23,8 @@
 
 import {LOGS, filterLines, topAddresses, decodeAuto, decodeAs} from '../lib/forensics';
 import {TOOLS as STEGO_TOOLS} from './stego_tools';
+import {TOOLS as WEBOS_TOOLS} from './webos_tools';
+import {TOOLS as INTRO_TOOLS} from './intro_tools';
 
 const MAX_LINES = 100;
 
@@ -72,10 +74,12 @@ const decodeTool = (p) => ({
     },
 });
 
+const EXTRA_TOOLS = {...STEGO_TOOLS, ...WEBOS_TOOLS, ...INTRO_TOOLS};
+
 /**
  * Descriptor of the tool.
  *
  * @param {Object} p scenario params
  * @returns {Object}
  */
-export const describe = (p) => (p.tool === 'decode' ? decodeTool(p) : (STEGO_TOOLS[p.tool] || logsTool)(p));
+export const describe = (p) => (p.tool === 'decode' ? decodeTool(p) : (EXTRA_TOOLS[p.tool] || logsTool)(p));

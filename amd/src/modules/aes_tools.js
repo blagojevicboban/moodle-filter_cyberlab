@@ -131,12 +131,42 @@ export const penguin = () => Uint8Array.from({length: PICTURE_SIZE * PICTURE_SIZ
     return shape ? shape[0] : 180;
 });
 
+/**
+ * Decode an uploaded picture to greyscale pixels of PICTURE_SIZE x PICTURE_SIZE.
+ *
+ * @param {Uint8Array} bytes file bytes
+ * @returns {Promise<Uint8Array|null>}
+ */
+const imageToGrey = async(bytes) => {
+    try {
+        const bitmap = await createImageBitmap(new Blob([bytes]));
+        const canvas = document.createElement('canvas');
+        canvas.width = PICTURE_SIZE;
+        canvas.height = PICTURE_SIZE;
+        const ctx = canvas.getContext('2d', {willReadFrequently: true});
+        ctx.drawImage(bitmap, 0, 0, PICTURE_SIZE, PICTURE_SIZE);
+        const rgba = ctx.getImageData(0, 0, PICTURE_SIZE, PICTURE_SIZE).data;
+        const grey = new Uint8Array(PICTURE_SIZE * PICTURE_SIZE);
+        for (let i = 0; i < grey.length; i++) {
+            const o = i * 4;
+            grey[i] = Math.round(0.299 * rgba[o] + 0.587 * rgba[o + 1] + 0.114 * rgba[o + 2]);
+        }
+        return grey;
+    } catch (e) {
+        return null;
+    }
+};
+
 const penguinTool = (p) => ({
-    fields: [lineField(p, 'key', 'label_phrase'), selectField(p, 'mode', 'label_mode', MODES)],
+    fields: [lineField(p, 'key', 'label_phrase'), selectField(p, 'mode', 'label_mode', MODES),
+        {name: 'file', label: 'label_file', type: 'file'}],
     outputs: [picture('original', 'label_original'), picture('encrypted', 'label_encrypted')],
-    keys: ['penguin_blocks'],
+    keys: ['penguin_blocks', 'stego_badimage'],
     compute: async(v) => {
-        const plain = penguin();
+        const plain = v.file ? await imageToGrey(v.file) : penguin();
+        if (!plain) {
+            return failed('stego_badimage');
+        }
         const key = await keyFromPhrase(v.key, 128);
         const cipher = encryptBlocks(plain, key, v.mode === 'cbc' ? key : null);
         const size = {width: PICTURE_SIZE, height: PICTURE_SIZE};

@@ -28,6 +28,8 @@ import {
 import {TOOLS as AES_TOOLS} from './aes_tools';
 import {TOOLS as STREAM_TOOLS} from './stream_tools';
 import {TOOLS as NUMBER_TOOLS} from './number_tools';
+import {TOOLS as PKI_TOOLS} from './pki_tools';
+import {TOOLS as NETCRYPTO_TOOLS} from './netcrypto_tools';
 
 /**
  * Parse a non-negative whole number.
@@ -151,7 +153,8 @@ const signature = (p) => ({
     },
 });
 
-const TOOLS = {avalanche, hmac, dh, rsa, signature, ...AES_TOOLS, ...STREAM_TOOLS, ...NUMBER_TOOLS};
+const TOOLS = {avalanche, hmac, dh, rsa, signature, ...AES_TOOLS, ...STREAM_TOOLS, ...NUMBER_TOOLS, ...PKI_TOOLS,
+    ...NETCRYPTO_TOOLS};
 
 /**
  * Descriptor of the tool.

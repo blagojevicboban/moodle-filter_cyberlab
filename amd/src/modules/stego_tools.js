@@ -172,4 +172,4 @@ const snowTool = (p) => ({
 });
 
 /** The tools, by the tool name of the scenario. */
-export const TOOLS = {stego_embed: embedTool, stego_extract: extractTool, stego_snow: snowTool};
+export const TOOLS = {'stego_embed': embedTool, 'stego_extract': extractTool, 'stego_snow': snowTool};
