@@ -113,3 +113,13 @@ html.cyberlab-noscroll body {
 .cyberlab-workspace.cyberlab-fullscreen .cyberlab-output {
     max-height: none;
 }
+
+.cyberlab-workspace .cyberlab-picture {
+    display: block;
+    width: 100%;
+    max-width: 288px;
+    height: auto;
+    image-rendering: pixelated;
+    border: 1px solid var(--bs-border-color, #ced4da);
+    background: #fff;
+}

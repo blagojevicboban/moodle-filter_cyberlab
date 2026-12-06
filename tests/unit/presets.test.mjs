@@ -62,8 +62,8 @@ const run = async(id, override) => {
     return d.compute(values, (key) => key);
 };
 
-test('there are thirty-four presets and each one validates', () => {
-    assert.equal(Object.keys(PRESETS).length, 34);
+test('there are forty-eight presets and each one validates', () => {
+    assert.equal(Object.keys(PRESETS).length, 48);
     for (const [id, p] of Object.entries(PRESETS)) {
         assert.deepEqual(validate({schema: 'cyberlab-v1', module: p.module, preset: id}), {ok: true, errors: []}, id);
     }
@@ -343,4 +343,112 @@ test('affine brute force ranks the right key first', async() => {
     const r = await run('affine-brute');
     assert.match(r.outputs.brute.split('\n')[0], /^a=7 b=3: the meeting of the security club/);
     assert.equal((await run('affine-brute', {a: '2'})).status.key, 'affine_bad_a');
+});
+
+test('AES shows the FIPS 197 example round by round', async() => {
+    const first = await run('aes-round');
+    assert.match(first.outputs.states, /aes_step_input\n19 a0 9a e9\n3d f4 c6 f8\ne3 e2 8d 48\nbe 2b 2a 08/);
+    assert.match(first.outputs.states, /aes_step_mixcolumns\n04 e0 48 28\n66 cb f8 06\n81 19 d3 26\ne5 9a 7a 4c/);
+    assert.equal(first.outputs.result, '39 25 84 1d 02 dc 09 fb dc 11 85 97 19 6a 0b 32');
+    const last = await run('aes-round', {round: '10'});
+    assert.ok(!last.outputs.states.includes('aes_step_mixcolumns'));
+    assert.equal((await run('aes-round', {round: '11'})).status.key, 'aes_badround');
+    assert.equal((await run('aes-round', {key: '00'})).status.key, 'aes_badhex');
+    assert.equal((await run('aes-round', {key: '00'.repeat(32), round: '14'})).status.a, 14);
+});
+
+test('AES modes: ECB repeats blocks, CBC does not, and the padding is a whole block', async() => {
+    const ecb = await run('aes-modes');
+    assert.equal(ecb.status.key, 'aes_repeats');
+    assert.equal(ecb.outputs.cipher.split('\n').length, 4);
+    assert.equal(ecb.outputs.plain.split('\n')[3], '10 '.repeat(16).trim());
+    const cbc = await run('aes-modes', {mode: 'cbc'});
+    assert.equal(cbc.status.key, 'aes_norepeats');
+    assert.equal((await run('aes-modes', {mode: 'cbc', iv: '00'})).status.key, 'aes_badiv');
+    assert.equal((await run('aes-modes', {size: '256'})).outputs.keyhex.length, 64);
+});
+
+test('the penguin keeps its shape in ECB and loses it in CBC', async() => {
+    const ecb = await run('aes-penguin');
+    assert.equal(ecb.status.key, 'penguin_blocks');
+    assert.ok(ecb.status.a.different < ecb.status.a.total / 2);
+    assert.equal(ecb.outputs.encrypted.pixels.length, 96 * 96);
+    const cbc = await run('aes-penguin', {mode: 'cbc'});
+    assert.equal(cbc.status.a.different, cbc.status.a.total);
+});
+
+test('RC4 gives the known test vector and the reused keystream cancels', async() => {
+    assert.equal((await run('rc4')).outputs.cipher, 'bb f3 16 e8 d9 40 af 0a d3');
+    assert.equal((await run('rc4', {key: ''})).status.key, 'rc4_nokey');
+    const r = await run('stream-reuse', {crib: 'the'});
+    assert.equal(r.outputs.drag.split('\n')[11], ' 12  xam');
+    assert.equal(r.outputs.drag.split('\n').length, 'Meet me at the library at noon'.length - 2);
+});
+
+test('hash and file check presets', async() => {
+    const h = await run('hash-compare', {text: 'abc'});
+    assert.equal(h.outputs.md5, '900150983cd24fb0d6963f7d28e17f72');
+    assert.equal(h.outputs.sha1, 'a9993e364706816aba3e25717850c26c9cd0d89d');
+    assert.equal(h.outputs.sha256, 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+    assert.equal(h.outputs.sha512.length, 128);
+    assert.equal((await run('file-check')).status.key, 'file_differs');
+    assert.equal((await run('file-check', {source: 'original'})).status.key, 'file_match');
+    assert.equal((await run('file-check', {source: 'own'})).status.key, 'file_none');
+    const own = await run('file-check', {source: 'own', file: new TextEncoder().encode('abc'), published: 'x'});
+    assert.equal(own.outputs.hash, 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+});
+
+test('Base64 encodes, decodes and refuses bad input', async() => {
+    assert.equal((await run('base64')).outputs.result, 'WmRyYXZvLCBzdmV0YSE=');
+    const back = await run('base64', {direction: 'decode', text: 'WmRyYXZvLCBzdmV0YSE='});
+    assert.equal(back.outputs.result, 'Zdravo, sveta!');
+    assert.equal((await run('base64', {direction: 'decode', text: 'abc'})).status.key, 'base64_bad');
+});
+
+test('modular arithmetic: power, inverse and primality', async() => {
+    const r = await run('modmath');
+    assert.match(r.outputs.power, /5\^117 mod 19 = 1$/);
+    assert.match(r.outputs.inverse, /^mod_inverse/);
+    assert.match(r.outputs.prime, /^mod_prime/);
+    const no = await run('modmath', {n: '91', a: '7'});
+    assert.match(no.outputs.inverse, /^mod_no_inverse/);
+    assert.match(no.outputs.prime, /^mod_composite/);
+    assert.equal((await run('modmath', {n: '1'})).status.key, 'err_numbers');
+});
+
+test('the Ulam spiral marks the primes', async() => {
+    const r = await run('ulam', {size: '5'});
+    const px = r.outputs.spiral.pixels;
+    assert.equal(px.length, 25);
+    assert.equal(px[12], 240);
+    assert.equal(px[13], 20);
+    assert.equal((await run('ulam', {size: '4'})).status.key, 'ulam_bad');
+});
+
+test('the man in the middle gets both secrets until the values are signed', async() => {
+    const owned = await run('dh-mitm');
+    assert.equal(owned.status.key, 'mitm_owned');
+    assert.match(owned.outputs.secrets, /mitm_mallory/);
+    const stopped = await run('dh-mitm', {signed: true});
+    assert.equal(stopped.status.key, 'mitm_stopped');
+    assert.equal((await run('dh-mitm', {attack: false, signed: true})).status.key, 'mitm_honest');
+    assert.equal((await run('dh-mitm', {p: '466'})).status.key, 'err_not_prime');
+    assert.equal((await run('dh-mitm', {g: '1'})).status.key, 'err_numbers');
+});
+
+test('elliptic curve presets', async() => {
+    const pts = await run('ec-points');
+    assert.deepEqual(pts.status, {key: 'ec_count', a: {points: 89, order: 89}, ok: true});
+    assert.match(pts.outputs.sum, /^G \+ Q = \(/);
+    assert.equal(pts.outputs.plot.pixels.length, 97 * 97);
+    assert.equal((await run('ec-points', {Q: '1, 1'})).status.key, 'ec_badpoint');
+    assert.equal((await run('ec-points', {p: '96'})).status.key, 'ec_badcurve');
+    const dh = await run('ecdh');
+    assert.equal(dh.outputs.sharedA, dh.outputs.sharedB);
+    assert.equal(dh.status.key, 'dh_same');
+    const sign = await run('ecdsa');
+    assert.equal(sign.status.key, 'sig_valid');
+    assert.equal((await run('ecdsa', {received: 'Grade: 1'})).status.key, 'sig_invalid');
+    assert.equal((await run('ecdsa', {d: '89'})).status.key, 'ec_bad_secret');
+    assert.equal((await run('ecdsa', {G: '29, 43', a: '2', b: '3', d: '3', k: '3'})).status.key, 'ec_order_not_prime');
 });

@@ -63,6 +63,31 @@ export const PRESETS = {
         tool: 'vigenere_break', language: 'en', length: 1, key: '', text: vigenere(BREAK_PLAIN, 'CIPHER')}},
     'affine-brute': {module: 'crypto_classic', mode: 'analyse', hintCount: 2, params: {
         tool: 'affine', direction: 'decrypt', a: 1, b: 0, language: 'en', text: affine(AFFINE_PLAIN, 7, 3)}},
+    'aes-round': {module: 'crypto_modern', mode: 'analyse', hintCount: 3, params: {
+        tool: 'aes_round', block: '3243f6a8885a308d313198a2e0370734', key: '2b7e151628aed2a6abf7158809cf4f3c', round: 1}},
+    'aes-modes': {module: 'crypto_modern', mode: 'analyse', hintCount: 3, params: {
+        tool: 'aes_modes', text: 'SAME BLOCK 1234!SAME BLOCK 1234!SAME BLOCK 1234!', key: 'school-key', size: '128', mode: 'ecb',
+        iv: '000102030405060708090a0b0c0d0e0f'}},
+    'aes-penguin': {module: 'crypto_modern', mode: 'analyse', hintCount: 2, params: {
+        tool: 'aes_penguin', key: 'school-key', mode: 'ecb'}},
+    'rc4': {module: 'crypto_modern', mode: 'analyse', hintCount: 2, params: {tool: 'rc4', key: 'Key', text: 'Plaintext'}},
+    'stream-reuse': {module: 'crypto_modern', mode: 'analyse', hintCount: 3, params: {
+        tool: 'stream_reuse', key: 'pad2024', first: 'Meet me at the library at noon', second: 'Bring the exam answers to me today',
+        crib: ''}},
+    'modmath': {module: 'crypto_modern', mode: 'calculate', hintCount: 2, params: {tool: 'modmath', a: 5, b: 117, n: 19}},
+    'ulam': {module: 'crypto_modern', mode: 'analyse', hintCount: 2, params: {tool: 'ulam', size: 101, start: 1}},
+    'dh-mitm': {module: 'crypto_modern', mode: 'attack_and_fix', hintCount: 3, params: {
+        tool: 'dh_mitm', p: 467, g: 2, a: 12, b: 29, ma: 35, mb: 51, attack: true, signed: false}},
+    'hash-compare': {module: 'crypto_modern', mode: 'analyse', hintCount: 2, params: {tool: 'hashes', text: 'Pay Alice 10 euros'}},
+    'file-check': {module: 'crypto_modern', mode: 'analyse', hintCount: 3, params: {tool: 'file_check', source: 'tampered'}},
+    'ec-points': {module: 'crypto_modern', mode: 'calculate', hintCount: 2, params: {
+        tool: 'ec_points', p: 97, a: 1, b: 4, G: '0, 2', Q: '54, 24', k: 5}},
+    'ecdh': {module: 'crypto_modern', mode: 'calculate', hintCount: 2, params: {
+        tool: 'ecdh', p: 97, a: 1, b: 4, G: '0, 2', da: 17, db: 31}},
+    'ecdsa': {module: 'crypto_modern', mode: 'analyse', hintCount: 2, params: {
+        tool: 'ecdsa', p: 97, a: 1, b: 4, G: '0, 2', d: 17, k: 23, message: 'Grade: 5', received: 'Grade: 5'}},
+    'base64': {module: 'crypto_modern', mode: 'calculate', hintCount: 2, params: {
+        tool: 'base64', direction: 'encode', text: 'Zdravo, sveta!'}},
     'avalanche': {module: 'crypto_modern', mode: 'analyse', hintCount: 2, params: {
         tool: 'avalanche', a: 'Pay Alice 10 euros', b: 'Pay Alice 11 euros'}},
     'hmac': {module: 'crypto_modern', mode: 'analyse', hintCount: 2, params: {

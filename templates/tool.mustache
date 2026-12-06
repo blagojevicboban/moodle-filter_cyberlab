@@ -21,9 +21,9 @@
 
     Context variables required for this template:
     * uid - unique prefix for element ids
-    * fields - list of fields: id, region, label, value, istextarea, isselect, ischeckbox, isnumber, readonly,
+    * fields - list of fields: id, region, label, value, istextarea, isselect, ischeckbox, isnumber, readonly, isfile,
       options (value, label, selected), checked
-    * outputs - list of outputs: id, region, label
+    * outputs - list of outputs: id, region, label, ispicture (a canvas) or istext (a pre element)
     * haschart - whether a frequency chart is shown
     * chartcipher - legend text for the text series
     * chartenglish - legend text for the English series
@@ -38,7 +38,7 @@
                 "options": [{"value": "encrypt", "label": "Encrypt", "selected": true},
                             {"value": "decrypt", "label": "Decrypt", "selected": false}]}
         ],
-        "outputs": [{"id": "cyberlab-tool-1-result", "region": "result", "label": "Result"}],
+        "outputs": [{"id": "cyberlab-tool-1-result", "region": "result", "label": "Result", "istext": true}],
         "haschart": true,
         "chartcipher": "Your text",
         "chartenglish": "English"
@@ -53,12 +53,14 @@
         {{#ischeckbox}}<div class="form-check"><input id="{{id}}" data-region="{{region}}" type="checkbox" class="form-check-input" {{#checked}}checked{{/checked}}><label class="form-check-label" for="{{id}}">{{label}}</label></div>{{/ischeckbox}}
         {{#isnumber}}<input id="{{id}}" data-region="{{region}}" type="text" inputmode="numeric" class="form-control cyberlab-mono" value="{{value}}">{{/isnumber}}
         {{#istext}}<input id="{{id}}" data-region="{{region}}" type="text" class="form-control cyberlab-mono" value="{{value}}" autocomplete="off" spellcheck="false">{{/istext}}
+        {{#isfile}}<input id="{{id}}" data-region="{{region}}" type="file" class="form-control-file">{{/isfile}}
     </div>
     {{/fields}}
     {{#outputs}}
     <div class="form-group">
         <div class="font-weight-bold" id="{{id}}-label">{{label}}</div>
-        <pre class="cyberlab-output" id="{{id}}" data-region="{{region}}" aria-labelledby="{{id}}-label"></pre>
+        {{#istext}}<pre class="cyberlab-output" id="{{id}}" data-region="{{region}}" aria-labelledby="{{id}}-label"></pre>{{/istext}}
+        {{#ispicture}}<canvas class="cyberlab-picture" id="{{id}}" data-region="{{region}}" role="img" aria-labelledby="{{id}}-label"></canvas>{{/ispicture}}
     </div>
     {{/outputs}}
     {{#haschart}}
