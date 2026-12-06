@@ -59,6 +59,8 @@ preuzetog fajla, male eliptičke krive (tačke, ECDH, ECDSA) i Base64; 14 preset
 
 ### C3: Steganografija (`0.5.0`, M)
 
+Urađeno u `filter_cyberlab`: alati `stego_embed` (LSB u crvenom kanalu, slika pre i posle, najniži bit kao slika), `stego_extract` (primer, slika iz pitanja ili PNG sa računara) i `stego_snow` (poruka u razmacima i tabulatorima na kraju reda); 3 preseta (`stego-lsb`, `stego-extract`, `stego-snow`), 58 ukupno. U `qtype_cyberlab`: kodiranje `png` lične zastavice, PNG pravi server bez GD-a. Dizajn: maintainer, issue #4.
+
 - **LSB u slici**: učenik učitava PNG (ili koristi priloženu), sakriva tekst u najniže bitove, vidi razliku u
   histogramu i uvećanju; izvlačenje poruke iz slike sa ličnom porukom (flag). Sve u canvas-u, ništa se ne šalje.
 - **Razmaci u tekstu** (kao SNOW): poruka u razmacima i tabovima na kraju redova.

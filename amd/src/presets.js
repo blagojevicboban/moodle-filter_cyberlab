@@ -151,6 +151,9 @@ export const PRESETS = {
             ['svc_sql', 'Xw9#rT5!kQ2mLp', '0f1e2d3c4b5a6978', '0101000000000000e5f6a7b8b4f1d701123456789abcdef00000000002000800']]
             .map(([user, password, challenge, blob]) => captureLine(user, 'FIRMA', password, challenge, blob)).join('\n')}},
     'mfa-push': {module: 'password_lab', mode: 'analyse', hintCount: 3, params: {tool: 'mfa', method: 'push'}},
+    'stego-lsb': {module: 'forensics_logs', mode: 'calculate', hintCount: 3, params: {tool: 'stego_embed'}},
+    'stego-extract': {module: 'forensics_logs', mode: 'analyse', hintCount: 3, params: {tool: 'stego_extract'}},
+    'stego-snow': {module: 'forensics_logs', mode: 'analyse', hintCount: 3, params: {tool: 'stego_snow'}},
     'access-matrix': {module: 'password_lab', mode: 'calculate', hintCount: 3, params: {tool: 'access', matrix: ALL_RIGHTS}},
 };
 

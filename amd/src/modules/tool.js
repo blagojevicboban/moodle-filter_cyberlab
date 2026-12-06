@@ -61,7 +61,8 @@ const initialValue = (field, strings) => {
  *   where a file field gives compute() the bytes of the chosen file (Uint8Array, at most 5 MB) or null;
  *   where label, valueKey and option labels are language string keys;
  * - outputs: [{name, label, picture}] (label is a language string key); the value of a picture output is
- *   {width, height, pixels, palette}: pixels are grey values, or indexes into palette ([[r, g, b], ...]) when there is one;
+ *   {width, height, pixels, palette}: pixels are grey values, or indexes into palette ([[r, g, b], ...]) when there is one,
+ *   or, with rgba: true, red, green, blue and alpha of each pixel;
  * - keys: further language string keys that compute() uses;
  * - chart: true to show the frequency chart;
  * - compute(values, t): returns {outputs: {name: text}, status: {key, a, ok}, chart: {text: [26], english: [26]}}
@@ -212,6 +213,11 @@ const drawPicture = (canvas, picture) => {
     canvas.height = picture.height;
     const context = canvas.getContext('2d');
     const image = context.createImageData(picture.width, picture.height);
+    if (picture.rgba) {
+        image.data.set(picture.pixels);
+        context.putImageData(image, 0, 0);
+        return;
+    }
     for (let i = 0; i < picture.pixels.length; i++) {
         const grey = picture.pixels[i];
         const [r, g, b] = picture.palette ? picture.palette[grey] : [grey, grey, grey];
