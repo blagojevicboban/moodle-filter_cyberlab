@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.0 (2026120701), 2026-12-07
 
 - Own copy and Restore original: the values a reader enters in the fields of a tool are kept in the browser and, for
   students (new capability filter/cyberlab:sharework), on the server, so the same copy opens on another computer (the
