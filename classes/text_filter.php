@@ -44,7 +44,17 @@ class text_filter extends \core_filters\text_filter {
         if (!is_string($text) || strpos($text, 'data-cyberlab') === false) {
             return $text;
         }
-        $PAGE->requires->js_call_amd('filter_cyberlab/viewer', 'init');
+        // The class view: students send their changed copies of the exercises, teachers see the copies of the class.
+        $context = $PAGE->context;
+        $work = ['contextid' => $context->id, 'share' => false, 'view' => false, 'broadcast' => false, 'follow' => false];
+        if (isloggedin() && !isguestuser() && $context->get_course_context(false)) {
+            $work['share'] = has_capability('filter/cyberlab:sharework', $context);
+            $work['view'] = has_capability('filter/cyberlab:viewclasswork', $context);
+            // Follow the teacher: the teacher broadcasts, everyone else who is logged in may follow.
+            $work['broadcast'] = has_capability('filter/cyberlab:broadcast', $context);
+            $work['follow'] = !$work['broadcast'];
+        }
+        $PAGE->requires->js_call_amd('filter_cyberlab/viewer', 'init', [$work]);
         return $text;
     }
 }
