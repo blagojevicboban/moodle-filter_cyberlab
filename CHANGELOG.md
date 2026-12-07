@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+- Own copy and Restore original: the values a reader enters in the fields of a tool are kept in the browser and, for
+  students (new capability filter/cyberlab:sharework), on the server, so the same copy opens on another computer (the
+  newer one wins). Restore original brings back the exercise as it was given and removes the copy everywhere.
+- Class view: a teacher (filter/cyberlab:viewclasswork) presses Class on an exercise and sees the copies of the students
+  as cards: name, green, red or no status line, and the fields that differ from the original; Show large for the
+  projector, Open in my tool, Hide names (Student 1, 2...), a bar of the statuses with filters and the students who have
+  not started. With separate groups only the teacher's own groups. Refreshed every 20 seconds while open.
+- Follow the teacher: a teacher (filter/cyberlab:broadcast) presses Broadcast live; students of the page are offered to
+  follow (never automatic), the tool then shows the teacher's values with its fields locked, Take a copy keeps them,
+  Stop following brings the student's own back. Polling over short web service calls, no WebSockets; a broadcast ends
+  with the button, when the page is left, or two hours after its last change.
+- New tables filter_cyberlab_work and filter_cyberlab_live (upgrade step 2026120700), web services, a daily cleanup task
+  (setting keepdays, default 365 days), observers for deleted activities, courses and users, and a full privacy provider.
+- PHPUnit tests of the web services, cleanup and privacy (ported from filter_codelab); Node tests of workstate.js.
+
 ## 0.8.0 (2026120600), 2026-12-06
 
 - C1–C9 curriculum completion (73 presets, 48 AMD modules, all strings in en, sr_lt, sr_cr):

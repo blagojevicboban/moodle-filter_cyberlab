@@ -68,9 +68,19 @@ const initialValue = (field, strings) => {
  * - compute(values, t): returns {outputs: {name: text}, status: {key, a, ok}, chart: {text: [26], english: [26]}}
  *   and may be async. t(key, a) returns the formatted language string.
  *
+ * The returned controller reads and sets the state of the tool (the values of its fields, without the files and the
+ * read-only fields), for the reader's own copy, the class view and follow the teacher:
+ * - getState(): {name: value}; original: the state the tool started with;
+ * - setState(values): puts the values in the fields and computes again;
+ * - setReadOnly(on): locks the fields (while the reader follows the teacher);
+ * - status(): ok (green status line), bad (red) or '' (none);
+ * - describe(values): [{name, label, value, changed}] with the option labels of the selects, for the class view;
+ * - onChange(listener): listener(source) after each computation, source 'user' for an edit of the reader and 'set'
+ *   for setState.
+ *
  * @param {HTMLElement} root the element that receives the panel
  * @param {Object} descriptor
- * @returns {Promise<void>}
+ * @returns {Promise<Object>} the controller
  */
 export const mount = async(root, descriptor) => {
     const uid = 'cyberlab-tool-' + (++counter);
@@ -129,7 +139,9 @@ export const mount = async(root, descriptor) => {
     }));
 
     let run = 0;
-    const update = async() => {
+    let statusKey = '';
+    const listeners = [];
+    const update = async(source = 'user') => {
         const mine = ++run;
         let result;
         try {
@@ -152,9 +164,11 @@ export const mount = async(root, descriptor) => {
         status.textContent = result.status ? t(result.status.key, result.status.a) : '';
         status.classList.toggle('cyberlab-ok', !!(result.status && result.status.ok));
         status.classList.toggle('cyberlab-bad', !!(result.status && !result.status.ok));
+        statusKey = statusOf(result);
         if (descriptor.chart && result.chart) {
             drawChart(region('chart'), result.chart);
         }
+        listeners.forEach((listener) => listener(source));
     };
     descriptor.fields.forEach((f) => {
         if (f.type === 'file') {
@@ -165,9 +179,70 @@ export const mount = async(root, descriptor) => {
             });
             return;
         }
-        region(f.name).addEventListener(f.type === 'select' || f.type === 'checkbox' ? 'change' : 'input', update);
+        region(f.name).addEventListener(f.type === 'select' || f.type === 'checkbox' ? 'change' : 'input', () => update());
     });
-    await update();
+    await update('set');
+
+    const kept = descriptor.fields.filter((f) => f.type !== 'file' && !f.readonly);
+    const getState = () => Object.fromEntries(kept.map((f) => {
+        const el = region(f.name);
+        return [f.name, f.type === 'checkbox' ? el.checked : el.value];
+    }));
+    const original = getState();
+    return {
+        original,
+        getState,
+        setState: async(values) => {
+            kept.forEach((f) => {
+                if (!values || !Object.prototype.hasOwnProperty.call(values, f.name)) {
+                    return;
+                }
+                const el = region(f.name);
+                if (f.type === 'checkbox') {
+                    el.checked = values[f.name] === true;
+                } else if (typeof values[f.name] === 'string') {
+                    el.value = values[f.name];
+                }
+            });
+            await update('set');
+        },
+        setReadOnly: (on) => {
+            descriptor.fields.forEach((f) => {
+                const el = region(f.name);
+                if (f.type === 'select' || f.type === 'checkbox' || f.type === 'file') {
+                    el.disabled = on;
+                } else if (!f.readonly) {
+                    el.readOnly = on;
+                }
+            });
+        },
+        status: () => statusKey,
+        describe: (values) => kept.filter((f) => values && Object.prototype.hasOwnProperty.call(values, f.name)).map((f) => {
+            const value = values[f.name];
+            let text = String(value);
+            if (f.type === 'checkbox') {
+                text = value === true ? '✓' : '✗';
+            } else if (f.type === 'select') {
+                const option = (f.options || []).find((o) => o.value === value);
+                text = option ? strings[option.label] : text;
+            }
+            return {name: f.name, label: strings[f.label], value: text, changed: value !== original[f.name]};
+        }),
+        onChange: (listener) => listeners.push(listener),
+    };
+};
+
+/**
+ * The status of a computation for the class view: ok when the status line is green, bad when it is red, '' for none.
+ *
+ * @param {{status: ?{ok: boolean}}} result
+ * @returns {string}
+ */
+export const statusOf = (result) => {
+    if (!result || !result.status) {
+        return '';
+    }
+    return result.status.ok ? 'ok' : 'bad';
 };
 
 /**

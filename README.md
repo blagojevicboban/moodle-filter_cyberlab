@@ -27,6 +27,19 @@ browser:
 A scenario can name a preset (`"preset": "rsa"`); its title, task and hints come from the language files (en, sr_lt, sr_cr).
 Per-student flags and the quiz question come with qtype_cyberlab.
 
+## Copies, class view and follow the teacher
+
+- **Restore original** on every exercise. The reader's values are kept in the browser, and for students on the server
+  too, so the same copy opens on another computer.
+- **Class** (teachers): the copies of the students of an exercise as cards, with the green or red status line and the
+  changed fields; Hide names for the projector, Show large, Open in my tool, a status bar with filters and the students
+  who have not started. Copies are deleted after `keepdays` days without change (filter settings, default 365).
+- **Broadcast live** (teachers): students are offered to follow the teacher's tool; Take a copy keeps the teacher's
+  values, Stop following brings back their own.
+
+Capabilities: `filter/cyberlab:sharework` (students), `filter/cyberlab:viewclasswork` and `filter/cyberlab:broadcast`
+(teachers, editing teachers, managers). With separate groups a teacher sees and is followed only by their own groups.
+
 ## Scenario format
 
 ```json

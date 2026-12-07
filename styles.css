@@ -135,3 +135,192 @@ html.cyberlab-noscroll body {
     background-color: #fff;
     filter: invert(1) hue-rotate(180deg) contrast(1.5);
 }
+
+/* The bar of an exercise: Restore original, Class (teachers) and Broadcast live (teachers). */
+.cyberlab-workspace .cyberlab-workbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem;
+    margin-bottom: .5rem;
+}
+
+/* Follow the teacher (filter_cyberlab/live): the badge of the teacher and the bar of the students. */
+.cyberlab-workspace .cyberlab-live-badge {
+    padding: .1rem .5rem;
+    border-radius: 1rem;
+    background: #ca3120;
+    color: #fff;
+    font-size: .75rem;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.cyberlab-workspace .cyberlab-live-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    font-size: .875rem;
+}
+
+.cyberlab-workspace .cyberlab-live-badge[hidden],
+.cyberlab-workspace .cyberlab-live-bar[hidden] {
+    display: none;
+}
+
+/* The class view (filter_cyberlab/classwork): cards of the students' copies and one copy shown large. */
+.cyberlab-class {
+    margin: .5rem 0;
+    padding: .5rem;
+    border: 1px solid #dee2e6;
+    border-radius: .25rem;
+    background: #fff;
+    color: #1d2125;
+}
+
+.cyberlab-class-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: .5rem;
+}
+
+.cyberlab-class-filter {
+    margin-bottom: .5rem;
+}
+
+.cyberlab-class-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: .5rem;
+}
+
+.cyberlab-class-card {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    min-width: 0;
+    padding: .5rem;
+    border: 1px solid #ced4da;
+    border-radius: .25rem;
+    background: #f8f9fa;
+}
+
+.cyberlab-class-cardhead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem;
+}
+
+.cyberlab-class-time {
+    margin-left: auto;
+    color: #6a737b;
+    font-size: .8rem;
+}
+
+.cyberlab-class-ok {
+    background: #357a32;
+    color: #fff;
+}
+
+.cyberlab-class-bad {
+    background: #ca3120;
+    color: #fff;
+}
+
+.cyberlab-class-notrun {
+    background: #6a737b;
+    color: #fff;
+}
+
+.cyberlab-class-notstarted {
+    background: #dee2e6;
+    color: #1d2125;
+}
+
+/* Bar of the class: a part per status, as wide as its share of the students. */
+.cyberlab-class-bar {
+    display: flex;
+    overflow: hidden;
+    height: 1.25rem;
+    margin-bottom: .5rem;
+    border-radius: .25rem;
+    font-size: .75rem;
+    line-height: 1.25rem;
+}
+
+.cyberlab-class-barpart {
+    min-width: 1.5rem;
+    overflow: hidden;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.cyberlab-class-waiting {
+    columns: 14rem;
+    margin: 0;
+    padding-left: 1.25rem;
+}
+
+.cyberlab-class-fields {
+    max-height: 14rem;
+    margin: 0;
+    overflow: auto;
+    font-size: .8rem;
+}
+
+.cyberlab-class-fields dt {
+    font-weight: normal;
+    color: #6a737b;
+}
+
+.cyberlab-class-fields dt.cyberlab-class-changed {
+    font-weight: bold;
+    color: inherit;
+}
+
+.cyberlab-class-fields dd {
+    margin: 0 0 .25rem;
+    padding: .15rem .35rem;
+    background: #fff;
+    border: 1px solid #dee2e6;
+    font-family: SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.cyberlab-class-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+}
+
+.cyberlab-class-full {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    padding: 1rem;
+    overflow: auto;
+    background: #fff;
+    color: #1d2125;
+}
+
+.cyberlab-class-fullhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: .5rem;
+    font-size: 1.5rem;
+}
+
+.cyberlab-class-full .cyberlab-class-fields {
+    max-height: none;
+    font-size: 1.4rem;
+}
