@@ -22,8 +22,8 @@
  */
 
 import {caesar, vigenere} from './lib/classic';
-import {affine, otpLetters} from './lib/ciphers';
-import {HASH_TYPES, captureLine} from './lib/attacks';
+import {affine, otpLetters} from './lib/ciphers-lazy';
+import {HASH_TYPES, captureLine} from './lib/attacks-lazy';
 
 const FREQ_PLAIN = 'it was the best of times it was the worst of times it was the age of wisdom it was the age of foolishness ' +
     'it was the epoch of belief it was the epoch of incredulity';

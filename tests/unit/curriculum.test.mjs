@@ -26,12 +26,12 @@ import assert from 'node:assert/strict';
 import {
     SAMPLE_CERTS, SAMPLE_CRL, pemToDer, parseX509, verifyX509,
     gpgKeypair, gpgSign, gpgVerify, gpgEncrypt, gpgDecrypt, acmeChallenge, acmeVerify,
-} from '../../amd/src/lib/pki.js';
-import {wepReuse, wepCribDrag, wpa2Mic, wpa2Crack, tls13Handshake} from '../../amd/src/lib/netcrypto.js';
+} from '../../amd/src/lib/pki-lazy.js';
+import {wepReuse, wepCribDrag, wpa2Mic, wpa2Crack, tls13Handshake} from '../../amd/src/lib/netcrypto-lazy.js';
 import {
     simulateCsrf, auditWebServer, scorePrivesc, gradeMalware, evaluateBackup, pkceChallenge, simulateOauth,
-} from '../../amd/src/lib/webos.js';
-import {gradePhases, validateCertReport} from '../../amd/src/lib/intro.js';
+} from '../../amd/src/lib/webos-lazy.js';
+import {gradePhases, validateCertReport} from '../../amd/src/lib/intro-lazy.js';
 import {PRESETS, CURRICULUM_ZIS4} from '../../amd/src/presets.js';
 
 test('C4 X.509 ASN.1/DER parser reads all sample certs and detects expiry, CRL revocation and fake CA', () => {

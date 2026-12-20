@@ -21,10 +21,10 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {LOGS, filterLines, topAddresses, decodeAuto, decodeAs} from '../lib/forensics';
-import {TOOLS as STEGO_TOOLS} from './stego_tools';
-import {TOOLS as WEBOS_TOOLS} from './webos_tools';
-import {TOOLS as INTRO_TOOLS} from './intro_tools';
+import {LOGS, filterLines, topAddresses, decodeAuto, decodeAs} from '../lib/forensics-lazy';
+import {TOOLS as STEGO_TOOLS} from './stego_tools-lazy';
+import {TOOLS as WEBOS_TOOLS} from './webos_tools-lazy';
+import {TOOLS as INTRO_TOOLS} from './intro_tools-lazy';
 
 const MAX_LINES = 100;
 

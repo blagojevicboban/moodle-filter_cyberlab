@@ -21,7 +21,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {parseCookie} from '../lib/appsec';
+import {parseCookie} from '../lib/appsec-lazy';
 
 /**
  * Descriptor of the tool.

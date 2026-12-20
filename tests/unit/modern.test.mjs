@@ -24,7 +24,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     sha256Hex, hmacSha256Hex, differingBits, gcd, modPow, modInverse, isPrime, rsaKey, rsaApply, dhPublic, dhShared,
-} from '../../amd/src/lib/modern.js';
+} from '../../amd/src/lib/modern-lazy.js';
 
 test('sha256 of known inputs', async() => {
     assert.equal(await sha256Hex('abc'), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');

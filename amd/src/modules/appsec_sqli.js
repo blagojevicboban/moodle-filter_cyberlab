@@ -21,8 +21,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {isParameterized, login, search, SHOP_DB} from '../lib/appsec';
-import {formatRows} from '../lib/minisql';
+import {isParameterized, login, search, SHOP_DB} from '../lib/appsec-lazy';
+import {formatRows} from '../lib/minisql-lazy';
 
 const LOGIN_CODE = 'const sql = "SELECT * FROM users WHERE name = \'" + username + "\' AND password = \'" + password + "\'";\n' +
     'const rows = db.query(sql);';

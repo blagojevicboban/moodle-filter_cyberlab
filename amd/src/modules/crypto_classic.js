@@ -22,7 +22,7 @@
  */
 
 import {caesar, caesarBruteForce, vigenere, letterFrequencies, guessCaesarShift, ENGLISH_FREQ} from '../lib/classic';
-import {TOOLS} from './classic_tools';
+import {TOOLS} from './classic_tools-lazy';
 
 const DIRECTIONS = [{value: 'encrypt', label: 'dir_encrypt'}, {value: 'decrypt', label: 'dir_decrypt'}];
 

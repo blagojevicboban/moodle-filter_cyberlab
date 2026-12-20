@@ -22,9 +22,9 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {poolSize, entropyBits, crackSeconds, humanDuration, saltedHash, buildTable, COMMON_PASSWORDS} from '../lib/password';
+import {poolSize, entropyBits, crackSeconds, humanDuration, saltedHash, buildTable, COMMON_PASSWORDS} from '../lib/password-lazy';
 
-import {TOOLS as ATTACK_TOOLS} from './attack_tools';
+import {TOOLS as ATTACK_TOOLS} from './attack_tools-lazy';
 
 const RATES = [
     {value: '1000', label: 'rate_online'},

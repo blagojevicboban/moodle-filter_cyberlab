@@ -24,12 +24,12 @@
 
 import {
     sha256Hex, hmacSha256Hex, differingBits, rsaKey, rsaApply, dhPublic, dhShared, isPrime, MAX_TEACHING_PRIME,
-} from '../lib/modern';
-import {TOOLS as AES_TOOLS} from './aes_tools';
-import {TOOLS as STREAM_TOOLS} from './stream_tools';
-import {TOOLS as NUMBER_TOOLS} from './number_tools';
-import {TOOLS as PKI_TOOLS} from './pki_tools';
-import {TOOLS as NETCRYPTO_TOOLS} from './netcrypto_tools';
+} from '../lib/modern-lazy';
+import {TOOLS as AES_TOOLS} from './aes_tools-lazy';
+import {TOOLS as STREAM_TOOLS} from './stream_tools-lazy';
+import {TOOLS as NUMBER_TOOLS} from './number_tools-lazy';
+import {TOOLS as PKI_TOOLS} from './pki_tools-lazy';
+import {TOOLS as NETCRYPTO_TOOLS} from './netcrypto_tools-lazy';
 
 /**
  * Parse a non-negative whole number.

@@ -24,7 +24,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     poolSize, entropyBits, crackSeconds, humanDuration, saltedHash, buildTable, COMMON_PASSWORDS,
-} from '../../amd/src/lib/password.js';
+} from '../../amd/src/lib/password-lazy.js';
 
 test('pool size follows the kinds of characters', () => {
     assert.equal(poolSize('abc'), 26);

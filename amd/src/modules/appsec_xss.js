@@ -21,7 +21,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {escapeHtml, escapesOutput, scriptVectors, cspBlocksInline} from '../lib/appsec';
+import {escapeHtml, escapesOutput, scriptVectors, cspBlocksInline} from '../lib/appsec-lazy';
 
 const REFLECTED_CODE = 'const html = "<h2>Results for " + query + "</h2>";';
 const STORED_CODE = 'const item = "<li>" + comment.text + "</li>";';

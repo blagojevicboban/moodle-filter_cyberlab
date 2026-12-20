@@ -22,7 +22,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ATTACKER, LOGS, filterLines, topAddresses, analyzeHeaders, decodeAs, decodeAuto} from '../../amd/src/lib/forensics.js';
+import {ATTACKER, LOGS, filterLines, topAddresses, analyzeHeaders, decodeAs, decodeAuto} from '../../amd/src/lib/forensics-lazy.js';
 
 test('the logs are deterministic and every log names its attacker most often', () => {
     for (const [id, make] of Object.entries(LOGS)) {

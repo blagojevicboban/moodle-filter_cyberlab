@@ -21,7 +21,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {analyzeHeaders} from '../lib/forensics';
+import {analyzeHeaders} from '../lib/forensics-lazy';
 
 const SAMPLE = [
     'HTTP/1.1 200 OK', 'Server: Apache/2.4.49 (Unix)', 'X-Powered-By: PHP/7.4.3', 'Content-Type: text/html; charset=UTF-8',

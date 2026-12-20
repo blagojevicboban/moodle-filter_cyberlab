@@ -25,7 +25,7 @@ import assert from 'node:assert/strict';
 import {
     isParameterized, login, search, escapeHtml, escapesOutput, scriptVectors, cspBlocksInline, signToken, decodeToken, buildToken,
     crackSecret, serverCheck, verifiesToken, fetchInvoice, checksOwner, parseCookie,
-} from '../../amd/src/lib/appsec.js';
+} from '../../amd/src/lib/appsec-lazy.js';
 
 test('login works normally and is bypassed by injection, not by a prepared statement', () => {
     assert.equal(login('alice', 'wonderland', false).result.rows.length, 1);

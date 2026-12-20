@@ -25,7 +25,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {inflateSync} from 'node:zlib';
 import {cover, capacity, embed, extract, lowBitPlane, lowBitShares, difference, snowHide, snowReveal, showWhitespace}
-    from '../../amd/src/lib/stego.js';
+    from '../../amd/src/lib/stego-lazy.js';
 import {PRESETS, expand} from '../../amd/src/presets.js';
 import {describe as forensics} from '../../amd/src/modules/forensics_logs.js';
 

@@ -23,10 +23,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createCipheriv, createHash, randomBytes} from 'node:crypto';
-import {SBOX, gmul, roundKeys, encryptBlocks, pad} from '../../amd/src/lib/aes.js';
-import {md5, rc4, hex, fromHex, toBase64, fromBase64, xor} from '../../amd/src/lib/bytes.js';
-import {powSteps, extendedGcd, smallestDivisor, ulamSpiral, curve, ecdsaSign, ecdsaVerify} from '../../amd/src/lib/numbers.js';
-import {modPow} from '../../amd/src/lib/modern.js';
+import {SBOX, gmul, roundKeys, encryptBlocks, pad} from '../../amd/src/lib/aes-lazy.js';
+import {md5, rc4, hex, fromHex, toBase64, fromBase64, xor} from '../../amd/src/lib/bytes-lazy.js';
+import {powSteps, extendedGcd, smallestDivisor, ulamSpiral, curve, ecdsaSign, ecdsaVerify} from '../../amd/src/lib/numbers-lazy.js';
+import {modPow} from '../../amd/src/lib/modern-lazy.js';
 
 test('the S-box and the field multiplication match FIPS 197', () => {
     assert.equal(SBOX[0x00], 0x63);

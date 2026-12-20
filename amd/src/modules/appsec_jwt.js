@@ -21,7 +21,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {decodeToken, buildToken, hs256, crackSecret, serverCheck, verifiesToken} from '../lib/appsec';
+import {decodeToken, buildToken, hs256, crackSecret, serverCheck, verifiesToken} from '../lib/appsec-lazy';
 
 /** A token the server issued to Alice, signed with a weak secret (the exercise teaches how to guess it). */
 const ISSUED = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbGljZSIsInJvbGUiOiJ1c2VyIn0.' +

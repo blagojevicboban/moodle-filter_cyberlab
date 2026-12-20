@@ -25,7 +25,7 @@ import assert from 'node:assert/strict';
 import {
     BACKOFF, FOLLOW_POLL, POLL, anonymizer, barParts, countByStatus, filterCopies, newerCopy, nextDelay, parseState,
     sameState, stateText, workKey,
-} from '../../amd/src/workstate.js';
+} from '../../amd/src/workstate-lazy.js';
 
 test('work keys are stable, differ by place and settings, and fit PARAM_ALPHANUMEXT', () => {
     const config = '{"schema":"cyberlab-v1","module":"crypto_classic","preset":"caesar-shift"}';

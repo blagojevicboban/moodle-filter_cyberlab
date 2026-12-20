@@ -22,7 +22,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {scoreIndicators, judgeAuth, checkCertificate, base32Decode, totp} from '../../amd/src/lib/social.js';
+import {scoreIndicators, judgeAuth, checkCertificate, base32Decode, totp} from '../../amd/src/lib/social-lazy.js';
 
 test('scoreIndicators counts the real indicators found and the wrong ticks', () => {
     assert.deepEqual(scoreIndicators({}), {found: 0, wrong: 0, total: 4});

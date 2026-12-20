@@ -21,7 +21,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {PHISHING_TRUTH, scoreIndicators, judgeAuth, checkCertificate, base32Decode, totp} from '../lib/social';
+import {PHISHING_TRUTH, scoreIndicators, judgeAuth, checkCertificate, base32Decode, totp} from '../lib/social-lazy';
 
 const INDICATORS = Object.keys(PHISHING_TRUTH);
 

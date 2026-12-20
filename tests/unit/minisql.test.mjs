@@ -22,7 +22,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {runQuery, formatRows} from '../../amd/src/lib/minisql.js';
+import {runQuery, formatRows} from '../../amd/src/lib/minisql-lazy.js';
 
 const db = {
     users: {columns: ['id', 'name', 'password'], rows: [[1, 'admin', 's3'], [2, 'alice', 'w0']]},

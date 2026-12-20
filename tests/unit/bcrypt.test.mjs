@@ -22,7 +22,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {bcryptHash, bcryptDigest} from '../../amd/src/lib/bcrypt.js';
+import {bcryptHash, bcryptDigest} from '../../amd/src/lib/bcrypt-lazy.js';
 
 // Each produced with PHP: crypt($password, sprintf('$2a$%02d$%s', $cost, $salt)).
 const VECTORS = [
