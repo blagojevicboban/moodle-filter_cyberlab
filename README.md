@@ -65,6 +65,15 @@ A scenario never contains the expected flag or answer: those are derived on the 
 
 Moodle 4.5 to 5.3, PHP 8.2 or later. Tests: `node --import ./tests/register.mjs --test tests/unit/*.test.mjs`.
 
+## Support the project
+
+This plugin is free and open source, and every feature in it stays free. If it is useful in your teaching, you can support its development:
+
+- [Sponsor on GitHub](https://github.com/sponsors/blagojevicboban)
+- [Donate via PayPal](https://paypal.me/blagojevicboban)
+
+A donation is voluntary. It does not unlock features or buy support. Bug reports and ideas are just as welcome in the issue tracker of this repository.
+
 ## License
 
 GNU GPL v3 or later.
