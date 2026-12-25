@@ -1,5 +1,7 @@
 # CyberLab filter for Moodle (filter_cyberlab)
 
+**Website:** [CyberLab on CodeLab Edu](https://codelabedu.com/cybersecurity-labs-moodle) · [playground](https://codelabedu.com/play-cyberlab) · [free question packs](https://codelabedu.com/packs)
+
 CyberLab turns an embedded exercise into a live cybersecurity laboratory in the browser: classic and modern cryptography,
 application security (attack and fix), log and phishing analysis, and CTF tasks. Everything runs in the browser over simulated
 objects: no vulnerable server is needed and nothing the student does can reach the real server.
