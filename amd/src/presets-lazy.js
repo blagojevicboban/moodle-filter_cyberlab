@@ -101,7 +101,7 @@ export const PRESETS = {
     'ecdsa': {module: 'crypto_modern', mode: 'analyse', hintCount: 2, params: {
         tool: 'ecdsa', p: 97, a: 1, b: 4, G: '0, 2', d: 17, k: 23, message: 'Grade: 5', received: 'Grade: 5'}},
     'base64': {module: 'crypto_modern', mode: 'calculate', hintCount: 2, params: {
-        tool: 'base64', direction: 'encode', text: 'Zdravo, sveta!'}},
+        tool: 'base64', direction: 'encode', text: 'Hello, world!'}},
     'avalanche': {module: 'crypto_modern', mode: 'analyse', hintCount: 2, params: {
         tool: 'avalanche', a: 'Pay Alice 10 euros', b: 'Pay Alice 11 euros'}},
     'hmac': {module: 'crypto_modern', mode: 'analyse', hintCount: 2, params: {

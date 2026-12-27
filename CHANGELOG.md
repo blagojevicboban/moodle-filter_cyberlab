@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.1 (2026122800), 2026-12-28
+
+- The Base64 exercise encodes an English text (`Hello, world!`). It was Serbian for everyone.
+
 ## 0.10.0 (2026122701), 2026-12-27
 
 - True per-module lazy loading: `viewer.js` is now a thin entry point (~1.5 KB in `first.js`) that dynamically imports `viewer-lazy.js` and only the single exercise module needed on the page (`presets-lazy`, `schema-lazy`, `tool-lazy`, `classic-lazy`, and all 11 `modules/*-lazy`).

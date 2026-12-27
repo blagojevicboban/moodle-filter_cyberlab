@@ -408,9 +408,9 @@ test('hash and file check presets', async() => {
 });
 
 test('Base64 encodes, decodes and refuses bad input', async() => {
-    assert.equal((await run('base64')).outputs.result, 'WmRyYXZvLCBzdmV0YSE=');
-    const back = await run('base64', {direction: 'decode', text: 'WmRyYXZvLCBzdmV0YSE='});
-    assert.equal(back.outputs.result, 'Zdravo, sveta!');
+    assert.equal((await run('base64')).outputs.result, 'SGVsbG8sIHdvcmxkIQ==');
+    const back = await run('base64', {direction: 'decode', text: 'SGVsbG8sIHdvcmxkIQ=='});
+    assert.equal(back.outputs.result, 'Hello, world!');
     assert.equal((await run('base64', {direction: 'decode', text: 'abc'})).status.key, 'base64_bad');
 });
 
