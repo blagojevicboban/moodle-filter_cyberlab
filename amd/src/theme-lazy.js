@@ -75,7 +75,7 @@ const applyAll = (theme) => {
             return;
         }
         entry.root.dataset.labtheme = theme;
-        // The own themes turn the colours round with a filter, so Bootstrap must stay light inside the workspace.
+        // The own themes set every colour from the light one, so Bootstrap must stay light inside the workspace.
         entry.root.setAttribute('data-bs-theme', 'light');
         entry.paint(theme);
     });

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.10.0 (2026122700), 2026-12-27
+## 0.10.0 (2026122701), 2026-12-27
 
 - True per-module lazy loading: `viewer.js` is now a thin entry point (~1.5 KB in `first.js`) that dynamically imports `viewer-lazy.js` and only the single exercise module needed on the page (`presets-lazy`, `schema-lazy`, `tool-lazy`, `classic-lazy`, and all 11 `modules/*-lazy`).
 - True dark (`vs-dark`) and high-contrast (`hc-black`) themes via CSS custom properties (`--cl-*`) without `filter: invert(...)`, preserving accurate colours on `<canvas>` outputs (AES ECB penguin, Ulam spiral, LSB steganography).

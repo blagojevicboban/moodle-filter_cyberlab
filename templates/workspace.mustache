@@ -42,7 +42,7 @@
         <div class="cyberlab-header">
             <div class="cyberlab-header-main">
                 {{#title}}<h4 class="card-title mb-1">{{title}}</h4>{{/title}}
-                <span class="badge bg-secondary text-white cyberlab-mode-badge">{{modelabel}}</span>
+                <span class="badge bg-secondary text-dark cyberlab-mode-badge">{{modelabel}}</span>
             </div>
             <div class="cyberlab-header-actions" data-region="header-actions"></div>
         </div>
@@ -51,7 +51,7 @@
         {{#hashints}}
         <details class="cyberlab-hints mt-2">
             <summary class="small">{{hintslabel}}</summary>
-            <ol class="small text-muted mt-1 mb-0">
+            <ol class="small cyberlab-muted mt-1 mb-0">
                 {{#hints}}<li>{{text}}</li>{{/hints}}
             </ol>
         </details>

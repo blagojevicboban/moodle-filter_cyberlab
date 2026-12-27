@@ -156,7 +156,7 @@ const button = (text, action) => {
 const fieldList = (fields, all, s) => {
     const shown = all ? fields : fields.filter((f) => f.changed);
     if (!shown.length) {
-        return el('p', 'cyberlab-class-same small text-muted mb-1', s.classworksame);
+        return el('p', 'cyberlab-class-same small cyberlab-muted mb-1', s.classworksame);
     }
     const list = el('dl', 'cyberlab-class-fields mb-1');
     shown.forEach((f) => {

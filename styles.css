@@ -1,4 +1,4 @@
-.cyberlab-workspace {
+.cyberlab-workspace.card {
     --cl-bg: #fff;
     --cl-surface: #f8f9fa;
     --cl-output-bg: #f1f3f5;
@@ -239,9 +239,8 @@ html.cyberlab-noscroll body {
     border-color: var(--cl-border);
 }
 
-.cyberlab-workspace[data-labtheme="vs-dark"] .text-muted,
-.cyberlab-workspace[data-labtheme="hc-black"] .text-muted {
-    color: var(--cl-muted) !important;
+.cyberlab-workspace .cyberlab-muted {
+    color: var(--cl-muted);
 }
 
 .cyberlab-workspace[data-labtheme="vs-dark"] .cyberlab-class,
