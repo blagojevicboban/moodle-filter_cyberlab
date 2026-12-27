@@ -23,19 +23,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {PRESETS, expand} from '../../amd/src/presets.js';
-import {validate} from '../../amd/src/schema.js';
-import {describe as classic} from '../../amd/src/modules/crypto_classic.js';
-import {describe as modern} from '../../amd/src/modules/crypto_modern.js';
-import {describe as password} from '../../amd/src/modules/password_lab.js';
-import {describe as sqli} from '../../amd/src/modules/appsec_sqli.js';
-import {describe as xss} from '../../amd/src/modules/appsec_xss.js';
-import {describe as jwt} from '../../amd/src/modules/appsec_jwt.js';
-import {describe as idor} from '../../amd/src/modules/appsec_idor.js';
-import {describe as cookies} from '../../amd/src/modules/appsec_cookies.js';
-import {describe as logs} from '../../amd/src/modules/forensics_logs.js';
-import {describe as headers} from '../../amd/src/modules/forensics_headers.js';
-import {describe as phishing} from '../../amd/src/modules/phishing_lab.js';
+import {PRESETS, expand} from '../../amd/src/presets-lazy.js';
+import {validate} from '../../amd/src/schema-lazy.js';
+import {describe as classic} from '../../amd/src/modules/crypto_classic-lazy.js';
+import {describe as modern} from '../../amd/src/modules/crypto_modern-lazy.js';
+import {describe as password} from '../../amd/src/modules/password_lab-lazy.js';
+import {describe as sqli} from '../../amd/src/modules/appsec_sqli-lazy.js';
+import {describe as xss} from '../../amd/src/modules/appsec_xss-lazy.js';
+import {describe as jwt} from '../../amd/src/modules/appsec_jwt-lazy.js';
+import {describe as idor} from '../../amd/src/modules/appsec_idor-lazy.js';
+import {describe as cookies} from '../../amd/src/modules/appsec_cookies-lazy.js';
+import {describe as logs} from '../../amd/src/modules/forensics_logs-lazy.js';
+import {describe as headers} from '../../amd/src/modules/forensics_headers-lazy.js';
+import {describe as phishing} from '../../amd/src/modules/phishing_lab-lazy.js';
 
 const DESCRIBE = {
     crypto_classic: classic, crypto_modern: modern, password_lab: password, appsec_sqli: sqli, appsec_xss: xss, appsec_jwt: jwt,

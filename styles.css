@@ -1,3 +1,60 @@
+.cyberlab-workspace {
+    --cl-bg: #fff;
+    --cl-surface: #f8f9fa;
+    --cl-output-bg: #f1f3f5;
+    --cl-border: #ced4da;
+    --cl-text: #1d2125;
+    --cl-muted: #5c6670;
+    --cl-ok: #0f6848;
+    --cl-bad: #a52834;
+    --cl-bar-text: #0f6fc5;
+    --cl-bar-ref: #adb5bd;
+    --cl-input-bg: #fff;
+    background-color: var(--cl-bg);
+    color: var(--cl-text);
+    border-color: var(--cl-border);
+}
+
+.cyberlab-workspace .cyberlab-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.cyberlab-workspace .cyberlab-header-main {
+    min-width: 0;
+    flex: 1 1 12rem;
+}
+
+.cyberlab-workspace .cyberlab-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    flex-shrink: 0;
+}
+
+.cyberlab-workspace .cyberlab-output-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+}
+
+.cyberlab-workspace .cyberlab-out-btn {
+    padding: 0.1rem 0.45rem;
+    font-size: 0.78rem;
+}
+
+.cyberlab-workspace .cyberlab-hints summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--cl-muted);
+}
+
 .cyberlab-workspace .cyberlab-mono {
     font-family: SFMono-Regular, Menlo, Consolas, monospace;
 }
@@ -10,8 +67,9 @@
     max-height: 24rem;
     white-space: pre-wrap;
     word-break: break-all;
-    background: #f1f3f5;
-    border: 1px solid #ced4da;
+    background: var(--cl-output-bg);
+    color: var(--cl-text);
+    border: 1px solid var(--cl-border);
     border-radius: 0.25rem;
 }
 
@@ -21,11 +79,11 @@
 }
 
 .cyberlab-workspace .cyberlab-status.cyberlab-ok {
-    color: #0f6848;
+    color: var(--cl-ok);
 }
 
 .cyberlab-workspace .cyberlab-status.cyberlab-bad {
-    color: #a52834;
+    color: var(--cl-bad);
 }
 
 .cyberlab-workspace .cyberlab-chart {
@@ -34,8 +92,9 @@
     gap: 2px;
     height: 9rem;
     padding: 0.5rem;
-    border: 1px solid #ced4da;
+    border: 1px solid var(--cl-border);
     border-radius: 0.25rem;
+    background: var(--cl-surface);
 }
 
 .cyberlab-workspace .cyberlab-chart-col {
@@ -55,11 +114,11 @@
 }
 
 .cyberlab-workspace .cyberlab-bar-text {
-    background: #0f6fc5;
+    background: var(--cl-bar-text);
 }
 
 .cyberlab-workspace .cyberlab-bar-english {
-    background: #adb5bd;
+    background: var(--cl-bar-ref);
 }
 
 .cyberlab-workspace .cyberlab-chart-label {
@@ -76,11 +135,26 @@
 }
 
 .cyberlab-workspace .cyberlab-legend-text {
-    background: #0f6fc5;
+    background: var(--cl-bar-text);
 }
 
 .cyberlab-workspace .cyberlab-legend-english {
-    background: #adb5bd;
+    background: var(--cl-bar-ref);
+}
+
+@media (max-width: 768px) {
+    .cyberlab-workspace .card-body {
+        padding: 0.75rem;
+    }
+
+    .cyberlab-workspace .cyberlab-header-actions .btn,
+    .cyberlab-workspace .cyberlab-workbar .btn {
+        min-height: 2.25rem;
+    }
+
+    .cyberlab-workspace .cyberlab-output {
+        max-height: 16rem;
+    }
 }
 
 @media (max-width: 575px) {
@@ -102,13 +176,7 @@ html.cyberlab-noscroll body {
     margin: 0;
     overflow: auto;
     border-radius: 0;
-    background-color: var(--bs-body-bg, #fff);
-}
-
-.cyberlab-workspace .cyberlab-fullscreen-button,
-.cyberlab-workspace .cyberlab-theme-button {
-    float: right;
-    margin-left: 0.5rem;
+    background-color: var(--cl-bg);
 }
 
 .cyberlab-workspace.cyberlab-fullscreen .cyberlab-output {
@@ -121,19 +189,72 @@ html.cyberlab-noscroll body {
     max-width: 288px;
     height: auto;
     image-rendering: pixelated;
-    border: 1px solid var(--bs-border-color, #ced4da);
+    border: 1px solid var(--cl-border);
     background: #fff;
 }
 
-/* Colour themes (filter_cyberlab/theme): dark and high contrast turn the colours of the workspace round. */
+/* Colour themes (filter_cyberlab/theme): true CSS tokens so canvases (ECB penguin, Ulam, LSB stego) are never inverted. */
 .cyberlab-workspace[data-labtheme="vs-dark"] {
-    background-color: #fff;
-    filter: invert(0.92) hue-rotate(180deg);
+    --cl-bg: #181c22;
+    --cl-surface: #222831;
+    --cl-output-bg: #11151a;
+    --cl-border: #3a4452;
+    --cl-text: #e9eef5;
+    --cl-muted: #a6b2c2;
+    --cl-ok: #5cd69a;
+    --cl-bad: #ff7b89;
+    --cl-bar-text: #5aa9ff;
+    --cl-bar-ref: #6c7a89;
+    --cl-input-bg: #11151a;
 }
 
 .cyberlab-workspace[data-labtheme="hc-black"] {
-    background-color: #fff;
-    filter: invert(1) hue-rotate(180deg) contrast(1.5);
+    --cl-bg: #000;
+    --cl-surface: #0a0a0a;
+    --cl-output-bg: #000;
+    --cl-border: #fff;
+    --cl-text: #fff;
+    --cl-muted: #e0e0e0;
+    --cl-ok: #7dffb3;
+    --cl-bad: #ff8593;
+    --cl-bar-text: #6ec1ff;
+    --cl-bar-ref: #c0c0c0;
+    --cl-input-bg: #000;
+}
+
+.cyberlab-workspace[data-labtheme="vs-dark"] .form-control,
+.cyberlab-workspace[data-labtheme="vs-dark"] .custom-select,
+.cyberlab-workspace[data-labtheme="vs-dark"] .form-select,
+.cyberlab-workspace[data-labtheme="hc-black"] .form-control,
+.cyberlab-workspace[data-labtheme="hc-black"] .custom-select,
+.cyberlab-workspace[data-labtheme="hc-black"] .form-select {
+    background-color: var(--cl-input-bg);
+    color: var(--cl-text);
+    border-color: var(--cl-border);
+}
+
+.cyberlab-workspace[data-labtheme="vs-dark"] .btn-outline-secondary,
+.cyberlab-workspace[data-labtheme="hc-black"] .btn-outline-secondary {
+    color: var(--cl-text);
+    border-color: var(--cl-border);
+}
+
+.cyberlab-workspace[data-labtheme="vs-dark"] .text-muted,
+.cyberlab-workspace[data-labtheme="hc-black"] .text-muted {
+    color: var(--cl-muted) !important;
+}
+
+.cyberlab-workspace[data-labtheme="vs-dark"] .cyberlab-class,
+.cyberlab-workspace[data-labtheme="hc-black"] .cyberlab-class {
+    background: var(--cl-surface);
+    color: var(--cl-text);
+    border-color: var(--cl-border);
+}
+
+.cyberlab-workspace[data-labtheme="vs-dark"] .cyberlab-class-card,
+.cyberlab-workspace[data-labtheme="hc-black"] .cyberlab-class-card {
+    background: var(--cl-bg);
+    border-color: var(--cl-border);
 }
 
 /* The bar of an exercise: Restore original, Class (teachers) and Broadcast live (teachers). */

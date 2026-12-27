@@ -39,14 +39,22 @@
 }}
 <div class="cyberlab-workspace card" data-module="{{module}}">
     <div class="card-body">
-        {{#title}}<h4 class="card-title">{{title}}</h4>{{/title}}
-        <p class="badge badge-secondary">{{modelabel}}</p>
+        <div class="cyberlab-header">
+            <div class="cyberlab-header-main">
+                {{#title}}<h4 class="card-title mb-1">{{title}}</h4>{{/title}}
+                <span class="badge bg-secondary text-white cyberlab-mode-badge">{{modelabel}}</span>
+            </div>
+            <div class="cyberlab-header-actions" data-region="header-actions"></div>
+        </div>
         {{#task}}<p class="cyberlab-task">{{task}}</p>{{/task}}
         <div class="cyberlab-tool" data-region="tool"></div>
         {{#hashints}}
-        <ol class="cyberlab-hints small text-muted">
-            {{#hints}}<li>{{text}}</li>{{/hints}}
-        </ol>
+        <details class="cyberlab-hints mt-2">
+            <summary class="small">{{hintslabel}}</summary>
+            <ol class="small text-muted mt-1 mb-0">
+                {{#hints}}<li>{{text}}</li>{{/hints}}
+            </ol>
+        </details>
         {{/hashints}}
     </div>
 </div>

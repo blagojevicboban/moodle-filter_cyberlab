@@ -22,7 +22,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {caesar, caesarBruteForce, vigenere, letterFrequencies, guessCaesarShift} from '../../amd/src/lib/classic.js';
+import {caesar, caesarBruteForce, vigenere, letterFrequencies, guessCaesarShift} from '../../amd/src/lib/classic-lazy.js';
 
 const PLAIN = 'the quick brown fox jumps over the lazy dog and runs away from the farm';
 

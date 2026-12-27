@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.0 (2026122700), 2026-12-27
+
+- True per-module lazy loading: `viewer.js` is now a thin entry point (~1.5 KB in `first.js`) that dynamically imports `viewer-lazy.js` and only the single exercise module needed on the page (`presets-lazy`, `schema-lazy`, `tool-lazy`, `classic-lazy`, and all 11 `modules/*-lazy`).
+- True dark (`vs-dark`) and high-contrast (`hc-black`) themes via CSS custom properties (`--cl-*`) without `filter: invert(...)`, preserving accurate colours on `<canvas>` outputs (AES ECB penguin, Ulam spiral, LSB steganography).
+- Collapsible hints (`<details>`), Bootstrap 5 mode badge, flex card header, mobile `@media (max-width: 768px)` rules, and quick Copy / Download PNG buttons on tool outputs (en, sr_lt, sr_cr).
+- Deduplicated `js_call_amd` per `$PAGE` in `text_filter::filter()`, added Behat smoke test, fixed Privacy description and 4-plugin list in `description.html`, and promoted maturity to `MATURITY_BETA`.
+
 ## 0.9.2 - 2026-12-20
 
 - Faster pages on the whole site: the internal modules are no longer part of the JavaScript that Moodle loads on every page (first.js). They are loaded only on pages that use the plugin.

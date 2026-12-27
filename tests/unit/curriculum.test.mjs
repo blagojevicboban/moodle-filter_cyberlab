@@ -32,7 +32,7 @@ import {
     simulateCsrf, auditWebServer, scorePrivesc, gradeMalware, evaluateBackup, pkceChallenge, simulateOauth,
 } from '../../amd/src/lib/webos-lazy.js';
 import {gradePhases, validateCertReport} from '../../amd/src/lib/intro-lazy.js';
-import {PRESETS, CURRICULUM_ZIS4} from '../../amd/src/presets.js';
+import {PRESETS, CURRICULUM_ZIS4} from '../../amd/src/presets-lazy.js';
 
 test('C4 X.509 ASN.1/DER parser reads all sample certs and detects expiry, CRL revocation and fake CA', () => {
     const valid = parseX509(pemToDer(SAMPLE_CERTS.valid));

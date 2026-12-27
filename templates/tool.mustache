@@ -58,7 +58,11 @@
     {{/fields}}
     {{#outputs}}
     <div class="form-group">
-        <div class="font-weight-bold" id="{{id}}-label">{{label}}</div>
+        <div class="cyberlab-output-head">
+            <div class="font-weight-bold" id="{{id}}-label">{{label}}</div>
+            {{#istext}}<button type="button" class="btn btn-outline-secondary btn-sm cyberlab-out-btn" data-action="copy" data-target="{{region}}">{{copylabel}}</button>{{/istext}}
+            {{#ispicture}}<button type="button" class="btn btn-outline-secondary btn-sm cyberlab-out-btn" data-action="download" data-target="{{region}}">{{downloadlabel}}</button>{{/ispicture}}
+        </div>
         {{#istext}}<pre class="cyberlab-output" id="{{id}}" data-region="{{region}}" aria-labelledby="{{id}}-label"></pre>{{/istext}}
         {{#ispicture}}<canvas class="cyberlab-picture" id="{{id}}" data-region="{{region}}" role="img" aria-labelledby="{{id}}-label"></canvas>{{/ispicture}}
     </div>

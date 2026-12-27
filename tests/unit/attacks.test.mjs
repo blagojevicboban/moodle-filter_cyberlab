@@ -26,8 +26,8 @@ import {createHash} from 'node:crypto';
 import {md4, md5, sha256, utf16le, hmacMd5} from '../../amd/src/lib/hashes-lazy.js';
 import {hex, utf8} from '../../amd/src/lib/bytes-lazy.js';
 import {HASH_TYPES, bruteForce, crack, parseEntries, parseCaptures, captureLine, parseMatrix, compareMatrix, variants} from '../../amd/src/lib/attacks-lazy.js';
-import {PRESETS, expand} from '../../amd/src/presets.js';
-import {describe as password} from '../../amd/src/modules/password_lab.js';
+import {PRESETS, expand} from '../../amd/src/presets-lazy.js';
+import {describe as password} from '../../amd/src/modules/password_lab-lazy.js';
 
 const enc = new TextEncoder();
 const t = (key) => key;

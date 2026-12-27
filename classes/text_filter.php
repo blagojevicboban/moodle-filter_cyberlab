@@ -32,6 +32,9 @@ namespace filter_cyberlab;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class text_filter extends \core_filters\text_filter {
+    /** @var \WeakMap|null Tracks Moodle page objects where the viewer AMD call has already been queued. */
+    private static ?\WeakMap $loadedpages = null;
+
     /**
      * Load the CyberLab viewer AMD module when the text contains an embedded exercise.
      *
@@ -44,6 +47,13 @@ class text_filter extends \core_filters\text_filter {
         if (!is_string($text) || strpos($text, 'data-cyberlab') === false) {
             return $text;
         }
+        if (self::$loadedpages === null) {
+            self::$loadedpages = new \WeakMap();
+        }
+        if (isset(self::$loadedpages[$PAGE])) {
+            return $text;
+        }
+        self::$loadedpages[$PAGE] = true;
         // The class view: students send their changed copies of the exercises, teachers see the copies of the class.
         $context = $PAGE->context;
         $work = ['contextid' => $context->id, 'share' => false, 'view' => false, 'broadcast' => false, 'follow' => false];

@@ -22,7 +22,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validate, parseConfig} from '../../amd/src/schema.js';
+import {validate, parseConfig} from '../../amd/src/schema-lazy.js';
 
 const good = {
     schema: 'cyberlab-v1',

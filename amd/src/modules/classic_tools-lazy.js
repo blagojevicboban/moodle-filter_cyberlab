@@ -22,7 +22,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {vigenere} from '../lib/classic';
+import {vigenere} from '../lib/classic-lazy';
 import {playfair, hill, hillKey, columnar, columnarGrid, doubleColumnar, lettersOnly, otpLetters, otpXor, cribDrag,
     atbash, affine} from '../lib/ciphers-lazy';
 import {FREQUENCIES, indexOfCoincidence, columns, icByLength, kasiski, keyLetters, affineBruteForce}

@@ -25,7 +25,7 @@ import assert from 'node:assert/strict';
 import {playfair, playfairPairs, playfairSquare, hill, hillKey, columnar, columnOrder, doubleColumnar, otpLetters, otpXor,
     cribDrag, atbash, affine, inverse26} from '../../amd/src/lib/ciphers-lazy.js';
 import {SERBIAN_FREQ, indexOfCoincidence, kasiski, keyLetters, affineBruteForce, columns} from '../../amd/src/lib/cryptanalysis-lazy.js';
-import {ENGLISH_FREQ} from '../../amd/src/lib/classic.js';
+import {ENGLISH_FREQ} from '../../amd/src/lib/classic-lazy.js';
 
 const PLAIN = 'THEQUICKBROWNFOXIUMPSOVERTHELAZYDOG';
 
