@@ -37,15 +37,18 @@ import {SAMPLE_CERTS, SAMPLE_CRL, pemToDer, parseX509, verifyX509} from './pki-l
  * @param {string} ivHex 6 hex digits (24-bit IV)
  * @param {string} frame1
  * @param {string} frame2
- * @returns {{c1: Uint8Array, c2: Uint8Array, xor: Uint8Array}}
+ * @returns {{c1: Uint8Array, c2: Uint8Array, xor: Uint8Array}|null} null when the IV is not 24 bits
  */
 export const wepReuse = (key, ivHex, frame1, frame2) => {
-    const iv = fromHex(ivHex) || Uint8Array.of(0x12, 0x34, 0x56);
+    const iv = fromHex(ivHex);
+    if (!iv || iv.length !== 3) {
+        return null;
+    }
     const seed = Uint8Array.from([...iv, ...utf8(key)]);
     const p1 = utf8(frame1);
     const p2 = utf8(frame2);
     const len = Math.max(p1.length, p2.length);
-    const stream = rc4(seed, new Uint8Array(len));
+    const stream = rc4(seed, new Uint8Array(len)).keystream;
     const c1 = Uint8Array.from(p1, (b, i) => b ^ stream[i]);
     const c2 = Uint8Array.from(p2, (b, i) => b ^ stream[i]);
     const minLen = Math.min(c1.length, c2.length);

@@ -112,18 +112,24 @@ export const scriptVectors = (html) => {
 };
 
 /**
- * Does a Content-Security-Policy stop inline script?
+ * Does a Content-Security-Policy stop injected inline script: a script element, an event handler or a javascript: address?
  *
- * @param {string} csp header value
+ * A nonce, a hash or 'strict-dynamic' makes the browser ignore 'unsafe-inline', and injected code does not carry the nonce.
+ *
+ * @param {string} csp header value, with or without the header name
  * @returns {boolean}
  */
 export const cspBlocksInline = (csp) => {
-    const directives = Object.fromEntries(String(csp).split(';').map((d) => d.trim()).filter(Boolean).map((d) => {
+    const value = String(csp).replace(/^\s*content-security-policy\s*:/i, '');
+    const directives = Object.fromEntries(value.split(';').map((d) => d.trim()).filter(Boolean).map((d) => {
         const [name, ...values] = d.split(/\s+/);
         return [name.toLowerCase(), values.join(' ').toLowerCase()];
     }));
     const policy = directives['script-src'] ?? directives['default-src'];
-    return policy !== undefined && !policy.includes("'unsafe-inline'") && !/'nonce-|'sha(256|384|512)-/.test(policy);
+    if (policy === undefined) {
+        return false;
+    }
+    return !policy.includes("'unsafe-inline'") || /'nonce-|'sha(256|384|512)-|'strict-dynamic'/.test(policy);
 };
 
 const b64urlToText = (part) => {
@@ -258,13 +264,18 @@ export const INVOICES = [
 ];
 
 /**
- * Does the code check who owns the record?
+ * Does the code check who owns the record: owner === user, or a guard that refuses when owner !== user?
  *
  * @param {string} code
  * @returns {boolean}
  */
-export const checksOwner = (code) =>
-    /\.owner\s*={2,3}\s*(user|currentUser|session\.user)|owner\s*={2,3}\s*(user|currentUser)/.test(code);
+export const checksOwner = (code) => {
+    const user = '(?:user|currentUser|session\\.user)\\b';
+    const compare = (op) => `(?:\\bowner\\s*${op}\\s*${user}|\\b${user}\\s*${op}\\s*(?:\\w+\\.)?owner\\b)`;
+    const refuse = '(?:throw\\b|return\\b(?!\\s*\\(?\\s*invoice\\b))';
+    const guard = new RegExp(`if\\s*\\([^{};]*${compare('!={1,2}')}[^{};]*\\)\\s*\\{?\\s*${refuse}`);
+    return new RegExp(compare('={2,3}')).test(code) || guard.test(code);
+};
 
 /**
  * The mock invoice endpoint.

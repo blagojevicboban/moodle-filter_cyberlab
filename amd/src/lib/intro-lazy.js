@@ -26,13 +26,13 @@
 /** Canonical five attack phases. */
 export const PHASES = ['recon', 'scan', 'access', 'persist', 'cover'];
 
-/** Attacker action cards to map to phases. */
+/** Attacker action cards to map to phases; the text of a card is the string phases_card_<id>. */
 export const ATTACK_CARDS = [
-    {id: 'A1', phase: 'recon', text: 'Collects staff email addresses and org chart from public website and LinkedIn.'},
-    {id: 'A2', phase: 'scan', text: 'Runs a TCP port scan and service banner grab against 203.0.113.10.'},
-    {id: 'A3', phase: 'access', text: 'Exploits SQL injection on the login form to obtain an administrator session.'},
-    {id: 'A4', phase: 'persist', text: 'Adds an unauthorized SSH public key and a scheduled cron job for remote access.'},
-    {id: 'A5', phase: 'cover', text: 'Clears /var/log/auth.log and deletes shell history before disconnecting.'},
+    {id: 'A1', phase: 'recon'},
+    {id: 'A2', phase: 'scan'},
+    {id: 'A3', phase: 'access'},
+    {id: 'A4', phase: 'persist'},
+    {id: 'A5', phase: 'cover'},
 ];
 
 /**
@@ -65,7 +65,7 @@ export const gradePhases = (answerText) => {
  * Validate a simulated National CERT incident report for the phishing + trojan scenario.
  *
  * @param {Object} form {category, timestamp, impact, measures}
- * @returns {{ok: boolean, missing: string[], summary: string}}
+ * @returns {{ok: boolean, missing: string[]}}
  */
 export const validateCertReport = (form) => {
     const missing = [];
@@ -86,13 +86,5 @@ export const validateCertReport = (form) => {
     if (measures.length < 10 || !hasIsolate) {
         missing.push('measures');
     }
-    const ok = missing.length === 0;
-    const summary = [
-        `Category:  ${form.category || '-'}`,
-        `Time:      ${ts || '-'}`,
-        `Impact:    ${impact || '-'}`,
-        `Measures:  ${form.measures || '-'}`,
-        `Status:    ${ok ? 'READY TO SUBMIT TO NATIONAL CERT' : 'INCOMPLETE (' + missing.join(', ') + ')'}`,
-    ].join('\n');
-    return {ok, missing, summary};
+    return {ok: missing.length === 0, missing};
 };

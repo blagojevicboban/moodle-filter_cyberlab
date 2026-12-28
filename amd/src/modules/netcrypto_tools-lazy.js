@@ -22,7 +22,7 @@
  */
 
 import {wepReuse, wepCribDrag, wpa2Mic, wpa2Crack, tls13Handshake, hex} from '../lib/netcrypto-lazy';
-import {lineField, numberField, selectField, checkField, output} from './fields-lazy';
+import {lineField, numberField, selectField, checkField, output, failed} from './fields-lazy';
 
 const TLS_CERTS = [
     ['valid', 'pki_sample_valid'],
@@ -34,7 +34,7 @@ const TLS_CERTS = [
 const wepTool = (p) => ({
     fields: [
         lineField(p, 'key', 'label_key', 'wep-secret'),
-        lineField(p, 'iv', 'label_iv', '1a2b3c'),
+        lineField(p, 'iv', 'label_wep_iv', '1a2b3c'),
         lineField(p, 'first', 'label_message_a', 'GET /grades.html HTTP/1.1'),
         lineField(p, 'second', 'label_message_b', 'POST /login user=admin   '),
         lineField(p, 'crib', 'label_crib', ''),
@@ -43,9 +43,12 @@ const wepTool = (p) => ({
         output('frames', 'label_wep_frames'),
         output('matches', 'label_crib_matches'),
     ],
-    keys: ['wep_crib_hint', 'wep_crib_found', 'wep_crib_none'],
+    keys: ['wep_bad_iv', 'wep_crib_hint', 'wep_crib_found', 'wep_crib_none'],
     compute: (v) => {
         const res = wepReuse(v.key, v.iv, v.first, v.second);
+        if (!res) {
+            return failed('wep_bad_iv');
+        }
         const frames = [
             `IV (reused): ${v.iv}`,
             `Frame 1 (C1): ${hex(res.c1)}`,
@@ -126,14 +129,15 @@ const tlsTool = (p) => ({
         output('trace', 'label_tls_trace'),
         output('session', 'label_tls_session'),
     ],
-    keys: ['tls_ok', 'tls_failed'],
-    compute: (v) => {
+    keys: ['tls_ok', 'tls_failed', 'pki_issue_host', 'pki_issue_expired', 'pki_issue_selfsigned', 'pki_issue_untrusted_ca',
+        'pki_issue_revoked', 'pki_issue_weak_sig'],
+    compute: (v, t) => {
         const res = tls13Handshake({host: v.host, certSample: v.cert, clientSecret: v.a, serverSecret: v.b});
         return {
             outputs: {trace: res.steps.join('\n'), session: res.sessionKey || '-'},
             status: res.ok ?
                 {key: 'tls_ok', ok: true} :
-                {key: 'tls_failed', a: res.issues.join(', '), ok: false},
+                {key: 'tls_failed', a: res.issues.map((code) => t('pki_issue_' + code)).join('; '), ok: false},
         };
     },
 });

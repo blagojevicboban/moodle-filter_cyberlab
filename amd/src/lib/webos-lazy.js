@@ -119,36 +119,30 @@ export const scorePrivesc = (selectedText) => {
     return {ok: missed.length === 0 && wrong.length === 0, found, missed, wrong};
 };
 
-/** Malware samples with observable behaviour and IOCs. */
+/** Malware samples with IOCs; the observable behaviour is the string malware_sample_<id>. */
 export const MALWARE_SAMPLES = [
     {
         id: 'S1', type: 'ransomware',
-        summary: 'Encrypts Documents/*.docx with AES+RSA, drops README_DECRYPT.txt, deletes Volume Shadow Copies.',
         ioc: 'SHA256: 8f1e...42a1 | Note: README_DECRYPT.txt',
     },
     {
         id: 'S2', type: 'worm',
-        summary: 'Scans TCP/445 across 192.168.1.0/24 and copies itself to other hosts with no user click.',
         ioc: 'SMB scan 192.168.1.0/24 | Process: svchost32.exe',
     },
     {
         id: 'S3', type: 'trojan',
-        summary: 'Disguised as FreePDFConverter.exe; installs a hidden remote access agent on launch.',
         ioc: 'File: FreePDFConverter.exe | C2: update-pdf.bad.example',
     },
     {
         id: 'S4', type: 'spyware',
-        summary: 'Hooks keyboard events and screenshots banking tabs, exfiltrating logs every 10 minutes.',
         ioc: 'HKCU\\...\\Run\\KeyHelper | DNS: log.collect.example',
     },
     {
         id: 'S5', type: 'backdoor',
-        summary: 'Opens a persistent reverse shell on TCP/4444 bypassing normal login authentication.',
         ioc: 'Outbound TCP 203.0.113.77:4444 every 60s',
     },
     {
         id: 'S6', type: 'virus',
-        summary: 'Attaches its own code to existing .exe binaries on a USB drive and runs when they are opened.',
         ioc: 'Modified PE entry points on removable drive E:',
     },
 ];
@@ -183,7 +177,7 @@ export const gradeMalware = (answerText) => {
  * Evaluate a backup & recovery strategy against a ransomware scenario (3-2-1 rule + immutability + encryption).
  *
  * @param {Object} cfg {copies, media, offsite, immutable, encrypted}
- * @returns {{ok: boolean, missing: string[], outcome: string}}
+ * @returns {{ok: boolean, missing: string[]}}
  */
 export const evaluateBackup = (cfg) => {
     const missing = [];
@@ -202,12 +196,7 @@ export const evaluateBackup = (cfg) => {
     if (!cfg.encrypted) {
         missing.push('encrypted');
     }
-    const ok = missing.length === 0;
-    const outcome = ok ?
-        'Primary server and online NAS were encrypted by ransomware, but the encrypted offline offsite copy is intact. ' +
-            'Full restore succeeded without paying ransom.' :
-        `Recovery at risk: missing ${missing.join(', ')}. Ransomware could wipe online backups or leak unencrypted copies.`;
-    return {ok, missing, outcome};
+    return {ok: missing.length === 0, missing};
 };
 
 /**

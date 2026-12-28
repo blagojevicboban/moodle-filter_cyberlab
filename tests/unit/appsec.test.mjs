@@ -59,11 +59,13 @@ test('XSS helpers', () => {
     assert.equal(escapesOutput('const html = "<p>" + q + "</p>";'), false);
 });
 
-test('CSP blocks inline script only without unsafe-inline, nonces and hashes', () => {
+test('CSP blocks injected inline script unless unsafe-inline is in force', () => {
     assert.equal(cspBlocksInline("default-src 'self'"), true);
     assert.equal(cspBlocksInline("script-src 'self'; img-src *"), true);
     assert.equal(cspBlocksInline("script-src 'self' 'unsafe-inline'"), false);
-    assert.equal(cspBlocksInline("script-src 'nonce-abc123'"), false);
+    assert.equal(cspBlocksInline("script-src 'nonce-abc123'"), true);
+    assert.equal(cspBlocksInline("script-src 'nonce-abc123' 'unsafe-inline'"), true);
+    assert.equal(cspBlocksInline("Content-Security-Policy: script-src 'self'"), true);
     assert.equal(cspBlocksInline("img-src 'self'"), false);
     assert.equal(cspBlocksInline(''), false);
 });
@@ -94,7 +96,12 @@ test('IDOR: any invoice is readable until the owner is checked', () => {
     assert.equal(fetchInvoice('alice', 102, true).status, 403);
     assert.equal(fetchInvoice('alice', 101, true).status, 200);
     assert.equal(fetchInvoice('alice', 999, true).status, 404);
-    assert.equal(checksOwner('if (invoice.owner !== user) return 403;'), false);
+    assert.equal(checksOwner('if (invoice.owner !== user) return 403;'), true);
+    assert.equal(checksOwner('if (!invoice || user !== invoice.owner) {\n  throw new Error("403");\n}\nreturn invoice;'), true);
+    assert.equal(checksOwner('if (user === invoice.owner) { return invoice; }'), true);
+    assert.equal(checksOwner('if (invoice.owner !== user) return invoice;'), false);
+    assert.equal(checksOwner('return invoice.owner !== user ? invoice : null;'), false);
+    assert.equal(checksOwner('const invoice = db.invoices.find((i) => i.id === id);\nreturn invoice;'), false);
     assert.equal(checksOwner('return invoice.owner === user ? invoice : null;'), true);
 });
 

@@ -114,6 +114,27 @@ test('the language files have the same keys', () => {
     assert.deepEqual(Array.from(LANG.sr_cr.keys()).sort(), en);
 });
 
+test('the translations keep the placeholders of the English texts', () => {
+    const marks = (text) => (text.match(/\{\$a(->\w+)?\}/g) || []).sort();
+    for (const code of ['sr_lt', 'sr_cr']) {
+        for (const [key, text] of LANG.en) {
+            assert.deepEqual(marks(LANG[code].get(key)), marks(text), `${code} ${key}`);
+        }
+    }
+});
+
+test('no Cyrillic word has Latin letters in it', () => {
+    for (const [key, text] of LANG.sr_cr) {
+        const mixed = text.replace(/\\n/g, ' ').match(/[\u0400-\u04ff][a-z_]|[a-z_][\u0400-\u04ff]/i);
+        assert.equal(mixed, null, `${key}: ${text}`);
+    }
+});
+
+test('WEP refuses an initialisation vector that is not 24 bits', async() => {
+    assert.equal((await run('wep-iv-reuse', {iv: '12'})).status.key, 'wep_bad_iv');
+    assert.equal((await run('wep-iv-reuse', {crib: 'GET /'})).status.key, 'wep_crib_found');
+});
+
 test('Caesar brute force shows the plain text at shift 9', async() => {
     const r = await run('caesar-brute');
     assert.ok(r.outputs.brute.split('\n')[8].startsWith('9: The treasure is hidden'));
@@ -205,7 +226,8 @@ test('stored XSS is stopped by a policy and by escaping', async() => {
     const script = '<script>alert(1)</script>';
     assert.equal((await run('xss-stored', {comment: script})).status.key, 'xss_runs');
     assert.equal((await run('xss-stored', {comment: script, csp: "script-src 'self'"})).status.key, 'xss_blocked');
-    assert.equal((await run('xss-stored', {comment: '<img src=x onerror=alert(1)>', csp: "script-src 'self'"})).status.key, 'xss_runs');
+    assert.equal((await run('xss-stored', {comment: '<img src=x onerror=alert(1)>', csp: "script-src 'self'"})).status.key, 'xss_blocked');
+    assert.equal((await run('xss-stored', {comment: script, csp: "script-src 'unsafe-inline'"})).status.key, 'xss_runs');
     assert.equal((await run('xss-stored', {comment: script, code: 'item = "<li>" + escapeHtml(comment.text) + "</li>";'})).status.key,
         'xss_safe');
 });

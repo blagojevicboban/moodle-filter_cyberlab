@@ -48,12 +48,13 @@ const csrfTool = (p) => ({
         checkField(p, 'checkOrigin', 'label_csrf_checkorigin', false),
     ],
     outputs: [output('trace', 'label_csrf_trace')],
-    keys: ['csrf_vulnerable', 'csrf_blocked'],
-    compute: (v) => {
+    keys: ['csrf_vulnerable', 'csrf_blocked', 'csrf_reason_samesite', 'csrf_reason_origin', 'csrf_reason_token'],
+    compute: (v, t) => {
         const res = simulateCsrf(v);
         return {
             outputs: {trace: res.trace.join('\n')},
-            status: {key: res.blocked ? 'csrf_blocked' : 'csrf_vulnerable', a: res.reasons.join(', '), ok: res.blocked},
+            status: {key: res.blocked ? 'csrf_blocked' : 'csrf_vulnerable',
+                a: res.reasons.map((r) => t('csrf_reason_' + r)).join(', '), ok: res.blocked},
         };
     },
 });
@@ -85,11 +86,12 @@ const privescTool = (p) => ({
         output('audit', 'label_privesc_audit'),
         output('result', 'label_result'),
     ],
-    keys: ['privesc_ok', 'privesc_partial'],
-    compute: (v) => {
+    keys: ['privesc_ok', 'privesc_partial', 'privesc_result'],
+    compute: (v, t) => {
         const audit = PRIVESC_ITEMS.map((i) => `[${i.id}] ${i.line}`).join('\n');
         const res = scorePrivesc(v.selected);
-        const summary = `Found: ${res.found.length}/3 | Missed: ${res.missed.length} | Wrong: ${res.wrong.length}`;
+        const summary = t('privesc_result',
+            {found: res.found.length, missed: res.missed.length, wrong: res.wrong.length});
         return {
             outputs: {audit, result: summary},
             status: {key: res.ok ? 'privesc_ok' : 'privesc_partial',
@@ -106,9 +108,11 @@ const malwareTool = (p) => ({
         output('samples', 'label_malware_samples'),
         output('score', 'label_result'),
     ],
-    keys: ['malware_ok', 'malware_partial'],
-    compute: (v) => {
-        const samples = MALWARE_SAMPLES.map((s) => `${s.id}: ${s.summary}\n    IOC: ${s.ioc}`).join('\n\n');
+    keys: ['malware_ok', 'malware_partial',
+        ...MALWARE_SAMPLES.map((s) => `malware_sample_${s.id.toLowerCase()}`)],
+    compute: (v, t) => {
+        const samples = MALWARE_SAMPLES
+            .map((s) => `${s.id}: ${t('malware_sample_' + s.id.toLowerCase())}\n    IOC: ${s.ioc}`).join('\n\n');
         const res = gradeMalware(v.answers);
         return {
             outputs: {samples, score: res.details.join('\n')},
@@ -127,12 +131,14 @@ const backupTool = (p) => ({
         checkField(p, 'encrypted', 'label_backup_encrypted', false),
     ],
     outputs: [output('outcome', 'label_result')],
-    keys: ['backup_ok', 'backup_risk'],
-    compute: (v) => {
+    keys: ['backup_ok', 'backup_risk', 'backup_outcome_ok', 'backup_outcome_risk', 'backup_missing_copies', 'backup_missing_media',
+        'backup_missing_offsite', 'backup_missing_immutable', 'backup_missing_encrypted'],
+    compute: (v, t) => {
         const res = evaluateBackup(v);
+        const missing = res.missing.map((m) => t('backup_missing_' + m)).join(', ');
         return {
-            outputs: {outcome: res.outcome},
-            status: {key: res.ok ? 'backup_ok' : 'backup_risk', a: res.missing.join(', '), ok: res.ok},
+            outputs: {outcome: t(res.ok ? 'backup_outcome_ok' : 'backup_outcome_risk')},
+            status: {key: res.ok ? 'backup_ok' : 'backup_risk', a: missing, ok: res.ok},
         };
     },
 });

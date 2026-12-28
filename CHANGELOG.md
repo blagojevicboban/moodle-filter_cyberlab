@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.11.0 (2026122801), 2026-12-28
+
+- WEP exercise: the two frames are now really encrypted with RC4 and the key. Before, the captured frames were the plain text. An initialisation vector that is not 6 hexadecimal digits shows a message.
+- Stored XSS: a Content-Security-Policy without `'unsafe-inline'`, or with a nonce, a hash or `'strict-dynamic'`, now also stops event handlers and `javascript:` addresses, as in a browser. The header name in front of the policy is accepted.
+- IDOR: the fix can also be a guard such as `if (invoice.owner !== user) return 403;`.
+- Serbian Cyrillic: ten texts showed `в0` instead of the value (durations, frequency analysis, avalanche, rainbow table), and technical words such as SQL, XSS, SSH, Ransomware and `cron_writable` are in Latin letters again.
+- Attack phases, malware samples, the incident report, backup and CSRF results and TLS certificate problems are shown in the language of the reader.
+- Class view: the values of the students are readable in the dark and high-contrast themes.
+- The scenario example no longer has `seed`; it never had an effect. Older exercises with it still open.
+
 ## 0.10.1 (2026122800), 2026-12-28
 
 - The Base64 exercise encodes an English text (`Hello, world!`). It was Serbian for everyone.

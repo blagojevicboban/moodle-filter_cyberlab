@@ -61,7 +61,7 @@ const stored = (p) => ({
         const item = patched ? escapeHtml(v.comment) : v.comment;
         const html = `<ul>\n  <li>Great course!</li>\n  <li>${item}</li>\n</ul>`;
         const vectors = scriptVectors(html);
-        const blocked = vectors.includes('script') && vectors.length === 1 && cspBlocksInline(v.csp);
+        const blocked = vectors.length > 0 && cspBlocksInline(v.csp);
         let status = null;
         if (vectors.length && !blocked) {
             status = {key: 'xss_runs', ok: false};

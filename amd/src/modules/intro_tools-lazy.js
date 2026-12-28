@@ -40,9 +40,9 @@ const phasesTool = (p) => ({
         output('cards', 'label_phases_cards'),
         output('score', 'label_result'),
     ],
-    keys: ['phases_ok', 'phases_partial'],
-    compute: (v) => {
-        const cards = ATTACK_CARDS.map((c) => `${c.id}: ${c.text}`).join('\n');
+    keys: ['phases_ok', 'phases_partial', ...ATTACK_CARDS.map((c) => `phases_card_${c.id.toLowerCase()}`)],
+    compute: (v, t) => {
+        const cards = ATTACK_CARDS.map((c) => `${c.id}: ${t('phases_card_' + c.id.toLowerCase())}`).join('\n');
         const res = gradePhases(v.answers);
         return {
             outputs: {cards, score: res.details.join('\n')},
@@ -51,6 +51,10 @@ const phasesTool = (p) => ({
         };
     },
 });
+
+/** The label of each part of the report. */
+const CERT_PARTS = {category: 'label_cert_category', timestamp: 'label_cert_time', impact: 'label_cert_impact',
+    measures: 'label_cert_measures'};
 
 const certReportTool = (p) => ({
     fields: [
@@ -61,11 +65,21 @@ const certReportTool = (p) => ({
     ],
     outputs: [output('summary', 'label_cert_summary')],
     keys: ['cert_ok', 'cert_incomplete'],
-    compute: (v) => {
+    compute: (v, t) => {
         const res = validateCertReport(v);
+        const category = CERT_CATEGORIES.find(([value]) => value && value === v.category);
+        const missing = res.missing.map((part) => t(CERT_PARTS[part])).join(', ');
+        const summary = [
+            ...Object.keys(CERT_PARTS).map((part) => {
+                const value = part === 'category' ? category && t(category[1]) : String(v[part] || '').trim();
+                return `${t(CERT_PARTS[part])}: ${value || '-'}`;
+            }),
+            '',
+            res.ok ? t('cert_ok') : t('cert_incomplete', missing),
+        ].join('\n');
         return {
-            outputs: {summary: res.summary},
-            status: {key: res.ok ? 'cert_ok' : 'cert_incomplete', a: res.missing.join(', '), ok: res.ok},
+            outputs: {summary},
+            status: {key: res.ok ? 'cert_ok' : 'cert_incomplete', a: missing, ok: res.ok},
         };
     },
 });

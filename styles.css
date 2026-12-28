@@ -256,6 +256,18 @@ html.cyberlab-noscroll body {
     border-color: var(--cl-border);
 }
 
+.cyberlab-workspace[data-labtheme="vs-dark"] .cyberlab-class-fields dt:not(.cyberlab-class-changed),
+.cyberlab-workspace[data-labtheme="hc-black"] .cyberlab-class-fields dt:not(.cyberlab-class-changed) {
+    color: var(--cl-muted);
+}
+
+.cyberlab-workspace[data-labtheme="vs-dark"] .cyberlab-class-fields dd,
+.cyberlab-workspace[data-labtheme="hc-black"] .cyberlab-class-fields dd {
+    background: var(--cl-input-bg);
+    color: var(--cl-text);
+    border-color: var(--cl-border);
+}
+
 /* The bar of an exercise: Restore original, Class (teachers) and Broadcast live (teachers). */
 .cyberlab-workspace .cyberlab-workbar {
     display: flex;

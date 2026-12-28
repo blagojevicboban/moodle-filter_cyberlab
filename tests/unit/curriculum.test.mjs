@@ -78,6 +78,15 @@ test('C6 WEP IV reuse crib dragging reveals the other frame', () => {
     const res = wepReuse('wep-key', '1a2b3c', 'GET /grades.html HTTP/1.1', 'POST /login user=admin   ');
     const hits = wepCribDrag(res.xor, 'GET /');
     assert.ok(hits.some((h) => h.offset === 0 && h.text === 'POST '));
+    const text = Buffer.from('GET /grades.html HTTP/1.1').toString('hex');
+    const hexOf = (bytes) => Buffer.from(bytes).toString('hex');
+    assert.notEqual(hexOf(res.c1), text);
+    assert.equal(hexOf(wepReuse('wep-key', '1a2b3c', 'GET /', 'POST ').c1), hexOf(res.c1).slice(0, 10));
+    assert.notEqual(hexOf(wepReuse('other', '1a2b3c', 'GET /grades.html HTTP/1.1', '').c1), hexOf(res.c1));
+    assert.notEqual(hexOf(wepReuse('wep-key', '1a2b3d', 'GET /grades.html HTTP/1.1', '').c1), hexOf(res.c1));
+    for (const iv of ['', '1a2b', 'xyz123', '1a2b3c4d']) {
+        assert.equal(wepReuse('wep-key', iv, 'a', 'b'), null, iv);
+    }
 });
 
 test('C6 WPA2 4-way handshake dictionary attack cracks a weak passphrase', () => {
