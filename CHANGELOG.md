@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0 (2027010100), 2027-01-01
+
+- Graduated from beta to `MATURITY_STABLE` (1.0.0).
+- Added optional `local_labtutor` floating Socratic tutor integration (`kind: cyberlab`).
+
 ## 0.11.0 (2026122801), 2026-12-28
 
 - WEP exercise: the two frames are now really encrypted with RC4 and the key. Before, the captured frames were the plain text. An initialisation vector that is not 6 hexadecimal digits shows a message.
