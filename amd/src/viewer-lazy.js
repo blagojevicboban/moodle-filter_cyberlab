@@ -269,7 +269,58 @@ const render = async(el, index) => {
         return;
     }
     const controller = await mount(tool, describe(config.params || {}));
+    addTutor(frame, context, controller, tool);
     await setupWork({tool: controller, region: tool, workkey: workKey(index, el.getAttribute('data-config'))});
+};
+
+let tutorConfig = null;
+
+/**
+ * Mount the optional Lab Tutor character (local_labtutor) beside a CyberLab exercise.
+ *
+ * @param {HTMLElement} frame
+ * @param {Object} context
+ * @param {Object} controller
+ * @param {HTMLElement} tool
+ */
+const addTutor = async(frame, context, controller, tool) => {
+    if (!tutorConfig || !frame) {
+        return;
+    }
+    const task = [context.title, context.task].filter(Boolean).join('\n').slice(0, 1500);
+    try {
+        const {mount: mountTutor} = await import('local_labtutor/avatar');
+        await mountTutor(frame, {
+            contextid: tutorConfig.contextid,
+            kind: 'cyberlab',
+            name: tutorConfig.name,
+            ai: tutorConfig.ai,
+            openquiz: tutorConfig.openquiz || '',
+            speech: Boolean(tutorConfig.speech),
+            speechlang: tutorConfig.speechlang || '',
+            lang: () => context.module || 'cybersecurity',
+            getTask: () => task,
+            getWork: () => {
+                if (!controller || typeof controller.getState !== 'function') {
+                    return '';
+                }
+                try {
+                    return JSON.stringify(controller.getState()).slice(0, 4000);
+                } catch (e) {
+                    return '';
+                }
+            },
+            getProblem: () => {
+                const alerts = Array.from(tool.querySelectorAll('.alert, [role="alert"]'))
+                    .map((n) => n.textContent.trim())
+                    .filter(Boolean);
+                return alerts.join('\n').slice(0, 1000);
+            },
+            getOutcome: () => (tool.querySelector('.alert-danger, .text-danger') ? 'error' : ''),
+        });
+    } catch (e) {
+        // Optional companion plugin: without local_labtutor the exercise works as before.
+    }
 };
 
 /**
@@ -277,9 +328,11 @@ const render = async(el, index) => {
  *
  * @param {?{contextid: number, share: boolean, view: boolean, broadcast: boolean, follow: boolean}} [settings] the
  *     page's context and what the reader may do (classes/text_filter.php)
+ * @param {?Object} [tutor] Lab Tutor config (local_labtutor), null when off
  */
-export const init = (settings = null) => {
+export const init = (settings = null, tutor = null) => {
     work = Object.assign(work, settings || {});
+    tutorConfig = tutor || null;
     const all = Array.from(document.querySelectorAll('.cyberlab-embed[data-cyberlab]'));
     all.filter((el) => !el.hasAttribute('data-cyberlab-ready')).forEach((el) => {
         render(el, all.indexOf(el)).catch(Notification.exception);

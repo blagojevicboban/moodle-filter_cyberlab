@@ -25,13 +25,14 @@
  * Initialise all CyberLab embeds on the page.
  *
  * @param {?{contextid: number, share: boolean, view: boolean, broadcast: boolean, follow: boolean}} [settings]
+ * @param {?Object} [tutor] Lab Tutor config (local_labtutor), null when off
  */
-export const init = (settings = null) => {
+export const init = (settings = null, tutor = null) => {
     if (!document.querySelector('.cyberlab-embed[data-cyberlab]:not([data-cyberlab-ready])')) {
         return;
     }
     import('filter_cyberlab/viewer-lazy').then((mod) => {
-        mod.init(settings);
+        mod.init(settings, tutor);
         return null;
     }).catch(() => null);
 };
