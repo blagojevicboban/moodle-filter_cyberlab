@@ -514,7 +514,7 @@ $string['mitm_signature_bad'] = '   Signatur {$a}: passt nicht zum angekommenen 
 $string['mitm_signature_ok'] = '   Signatur {$a}: gültig';
 $string['mitm_stopped'] = 'Eine Signatur passt nicht: Der Austausch wird abgebrochen, es entsteht kein Geheimnis.';
 $string['mod_composite'] = '{$a->n} ist keine Primzahl: {$a->d} x {$a->e}.';
-$string['mod_inverse'] = '{$a->a} x {$a->x} = 1 mod {$a->n}, so the inverse is {$a->x}.';
+$string['mod_inverse'] = '{$a->a} x {$a->x} = 1 mod {$a->n}, also ist das Inverse {$a->x}.';
 $string['mod_no_inverse'] = 'Es gibt kein Inverses: a und n haben den gemeinsamen Teiler {$a}.';
 $string['mod_prime'] = '{$a} ist eine Primzahl (kein Teiler bis zu ihrer Wurzel).';
 $string['mode'] = 'Modus';
